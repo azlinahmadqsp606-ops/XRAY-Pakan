@@ -34,7 +34,7 @@ const SCRIPT_URL="https://script.google.com/macros/s/AKfycbxKV0axeuPKcPqa4SH-CYd
 const MONTHS=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];const MONTH_NAMES={JAN:"January",FEB:"February",MAR:"March",APR:"April",MAY:"May",JUN:"June",JUL:"July",AUG:"August",SEP:"September",OCT:"October",NOV:"November",DEC:"December"};
 const FIXED={"GENERAL RADIOGRAPHY":["Abdomen & KUB","Chest","Extremities","Pelvis","Skeletal Survey","Spines","Skull & Facial Bones","Others","EXTERNAL CASES"],"HARD COPY / SOFT COPY / DIGITIZATION":["Digitization","Hard Copy","Soft Copy"]};
 let DATA=null,TAB="daily",SAVE_TIMER=null,IS_EDITING=false;
-let IS_SAVING=false; // ✅ FIX 3: Elak 3 Save jalan serentak
+let IS_SAVING=false;
 const LS_KEY="XRAY_PAKAN_V2";
 function loadCache(){ try{ let c=localStorage.getItem(LS_KEY); if(c) return JSON.parse(c); }catch(e){} return null; }
 function saveCache(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(DATA)); }catch(e){} }
@@ -51,7 +51,6 @@ function cleanRows(rows){return (rows||[]).filter(x=>!x.isSubtotal);}
 function getDisplayYear(){return parseInt(document.getElementById('yearSel').value||"2026");}
 function getMonthIdx(){return MONTHS.indexOf(document.getElementById('monthSel').value||"DEC");}
 function subClass(mod){return isGeneral(mod)?"sub-general":isHard(mod)?"sub-hard":"sub";}
-// ✅ FIX 2: buildMonthlyRows - check Modality + Region, bukan Region saja. Dan tambah (sum) kalau ada duplicate, bukan timpa.
 function buildMonthlyRows(baseRows){let y=getDisplayYear();let har=DATA.harian||[];return baseRows.map(r=>{let o={...r};MONTHS.forEach((b,idx)=>{let mm=String(idx+1).padStart(2,'0');let prefix=y+"-"+mm;let s=0;har.forEach(h=>{if(h.modality===r.modality && h.region===r.region && String(h.tarikh).startsWith(prefix)) s+=Number(h.jumlah||0);});o[b]=s;});return o;});}
 function allDatesInMonthFromYM(y,m){let last=new Date(y,m+1,0).getDate();let out=[];for(let day=1;day<=last;day++){let dd=String(day).padStart(2,'0');let mm=String(m+1).padStart(2,'0');out.push(y+"-"+mm+"-"+dd);}return out;}
 function onYearMonthChange(){render();}
@@ -94,7 +93,7 @@ async function refreshThisMonth(){
 }
 function onModChange(){const mod=document.getElementById('modSel').value;let regions=[];if(mod==="ALL"){regions=[...FIXED["GENERAL RADIOGRAPHY"],...FIXED["HARD COPY / SOFT COPY / DIGITIZATION"]];}else if(mod.indexOf("GENERAL")>-1){regions=FIXED["GENERAL RADIOGRAPHY"];}else if(mod.indexOf("HARD")>-1){regions=FIXED["HARD COPY / SOFT COPY / DIGITIZATION"];}regions=regions.filter(r=>r.toUpperCase()!=="SUBTOTAL");const rs=document.getElementById('regionSel');rs.innerHTML=`<option value="ALL">ALL SUB CATEGORIES (${regions.length})</option>`+regions.map(r=>`<option>${r}</option>`).join('');render();}
 function filt(){const mod=document.getElementById('modSel').value;const reg=document.getElementById('regionSel').value;let rows=cleanRows(DATA.data);if(mod!=="ALL") rows=rows.filter(x=>modMatch(x.modality,mod));if(reg!=="ALL" && reg.toUpperCase()!=="SUBTOTAL") rows=rows.filter(x=>x.region===reg);if(reg.toUpperCase()==="SUBTOTAL") rows=[];return rows;}
-// ✅ FIX 1: dailyMap - key = Modality|Region|Tarikh, dan TAMBAH (+=) kalau duplicate, bukan timpa (=). Ni yang buat Abdomen hilang dulu.
+function sortByFixed(rows){const order=[...FIXED["GENERAL RADIOGRAPHY"],...FIXED["HARD COPY / SOFT COPY / DIGITIZATION"]];return [...(rows||[])].sort((a,b)=>{let ma=isGeneral(a.modality)?0:1;let mb=isGeneral(b.modality)?0:1;if(ma!==mb) return ma-mb;let ia=order.indexOf(a.region);let ib=order.indexOf(b.region);if(ia===-1) ia=99;if(ib===-1) ib=99;return ia-ib;});}
 function dailyMap(){let m={};(DATA.harian||[]).forEach(h=>{let k=h.modality+"|"+h.region+"|"+h.tarikh; m[k]=(m[k]||0)+Number(h.jumlah||0);});return m;}
 function entryRowsFor(mod,reg){let entryRows=[];function build(mm,list,sec){list.forEach((region,idx)=>{let f=(DATA.data||[]).find(x=>x.region===region);entryRows.push({modality:mm,no:f?f.no:String(idx+1),region:region,section:sec});});}if(mod==="ALL"||mod.indexOf("GENERAL")>-1) build("GENERAL RADIOGRAPHY",["Abdomen & KUB","Chest","Extremities","Pelvis","Skeletal Survey","Spines","Skull & Facial Bones","Others","EXTERNAL CASES"],"CORE RADIOLOGY EXAMINATIONS");if(mod==="ALL"||mod.indexOf("HARD")>-1) build("HARD COPY / SOFT COPY / DIGITIZATION",["Digitization","Hard Copy","Soft Copy"],"ESSENTIAL RADIOLOGY SERVICES");if(reg!=="ALL") entryRows=entryRows.filter(x=>x.region===reg);return entryRows;}
 function recalcDaily(){
@@ -138,7 +137,6 @@ function onDailyInput(inp){
   SAVE_TIMER=setTimeout(()=>{ syncMonthToSheet(); },1000);
 }
 async function syncMonthToSheet(){
-  // ✅ FIX 3: Kalau tengah Save, jangan Save lagi. Tunggu siap dulu.
   if(IS_SAVING) return;
   IS_SAVING=true;
   try{
@@ -147,7 +145,6 @@ async function syncMonthToSheet(){
     let dates=allDatesInMonthFromYM(y,m);
     let allRegions=[...FIXED["GENERAL RADIOGRAPHY"],...FIXED["HARD COPY / SOFT COPY / DIGITIZATION"]];
     let map=dailyMap();
-    // ✅ FIX: Dedupe - pastikan 12 baris saja, Modality+Region unik
     let seen={};
     let rows=[];
     allRegions.forEach(r=>{
@@ -160,7 +157,7 @@ async function syncMonthToSheet(){
     try{ await fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify({action:"save_month",ym:ym,rows:rows})}); document.getElementById('saveStatus').innerText="Saved - Daily to Yearly tallied"; }catch(e){ document.getElementById('saveStatus').innerText="Saved on this device - Will sync when online"; }
   } finally { IS_SAVING=false; }
 }
-function render(){if(!DATA)return;const rowsBase=filt();const rows=buildMonthlyRows(rowsBase);const bulan=document.getElementById('monthSel').value;let html="",kpi="";
+function render(){if(!DATA)return;const rowsBase=sortByFixed(filt());const rows=buildMonthlyRows(rowsBase);const bulan=document.getElementById('monthSel').value;let html="",kpi="";
 function sectionRow(sec,colspan){return `<tr><td colspan="${colspan}" class="section">${sec}</td></tr>`;}
 function tableHead(cols){return `<thead><tr><th>MODALITIES</th><th>REGIONS</th>${cols.map(c=>`<th>${c}</th>`).join('')}<th>TOTAL</th></tr></thead>`;}
 function subRowFromValues(vals, cls, groupKey, dates){let cells=vals.map((s,i)=>{let d=i===vals.length-1?'TOTAL':dates[i];return `<td class="${cls} num" data-subtotal="${groupKey}" data-tarikh="${d}">${fmt(s)}</td>`;}).join('');return `<tr><td class="${cls}"></td><td class="${cls}">Subtotal</td>${cells}</tr>`;}
@@ -197,13 +194,12 @@ if(TAB==="quarterly"){const Q=[["Q1 (JAN-MAR)",["JAN","FEB","MAR"]],["Q2 (APR-JU
 if(TAB==="6months"){const H=[["JAN-JUN",["JAN","FEB","MAR","APR","MAY","JUN"]],["JUL-DEC",["JUL","AUG","SEP","OCT","NOV","DEC"]]];let colspan=2+2+1;html+=`<div class='card'><h3>6 MONTHS - ${getDisplayYear()} <span class="locked-badge">🔒 LOCKED - READ ONLY</span></h3><table class="locked-table">${tableHead(H.map(h=>h[0]))}<tbody>`;let mods=[...new Set(rows.map(r=>r.modality))];let allSubs=[];mods.forEach(modality=>{let gRows=rows.filter(r=>r.modality===modality);if(!gRows.length) return;html+=sectionRow(gRows[0].section||"",colspan);gRows.forEach((r)=>{let gi=rows.indexOf(r);html+=`<tr>${modCell(rows,gi)}<td class="region">${regionLabel(r.no,r.region)}</td><td class="num">${fmt(H[0][1].reduce((a,b)=>a+(r[b]||0),0))}</td><td class="num">${fmt(H[1][1].reduce((a,b)=>a+(r[b]||0),0))}</td><td class="num total">${fmt(MONTHS.reduce((a,b)=>a+(r[b]||0),0))}</td></tr>`;});let colVals=H.map(h=>gRows.reduce((s,r)=>s+h[1].reduce((a,b)=>a+(r[b]||0),0),0));let gt=colVals.reduce((a,b)=>a+b,0);allSubs.push([...colVals,gt]);html+=subRowFromValues([...colVals,gt], subClass(modality), "", H.map(h=>h[0]));});if(allSubs.length>1){let gVals=allSubs[0].map((v,i)=>v+allSubs[1][i]);html+=grandRowFromValues(gVals, H.map(h=>h[0]));}html+=`</tbody></table></div>`;}
 if(TAB==="yearly"){let colspan=2+1+1;html+=`<div class='card'><h3>YEARLY - ${getDisplayYear()} <span class="locked-badge">🔒 LOCKED - READ ONLY</span></h3><table class="locked-table">${tableHead([String(getDisplayYear())])}<tbody>`;let mods=[...new Set(rows.map(r=>r.modality))];let allSubs=[];mods.forEach(modality=>{let gRows=rows.filter(r=>r.modality===modality);if(!gRows.length) return;html+=sectionRow(gRows[0].section||"",colspan);gRows.forEach((r)=>{let gi=rows.indexOf(r);let t=MONTHS.reduce((a,b)=>a+(r[b]||0),0);html+=`<tr>${modCell(rows,gi)}<td class="region">${regionLabel(r.no,r.region)}</td><td class="num">${fmt(t)}</td><td class="num total">${fmt(t)}</td></tr>`;});let gt=gRows.reduce((s,r)=>s+MONTHS.reduce((a,b)=>a+(r[b]||0),0),0);allSubs.push([gt,gt]);html+=subRowFromValues([gt,gt], subClass(modality), "", [String(getDisplayYear())]);});if(allSubs.length>1){let gVals=allSubs[0].map((v,i)=>v+allSubs[1][i]);html+=grandRowFromValues(gVals, [String(getDisplayYear())]);}html+=`</tbody></table></div>`;}
 document.getElementById('kpi').innerHTML=kpi;document.getElementById('content').innerHTML=html;}
-function exportCSV(){if(!DATA) return;let csv="MODALITIES,REGIONS,"+MONTHS.join(",")+",TOTAL\n";buildMonthlyRows(filt()).forEach(r=>{let t=MONTHS.reduce((a,b)=>a+(r[b]||0),0);csv+=`"${r.modality}","${regionLabel(r.no,r.region)}",${MONTHS.map(b=>r[b]||0).join(",")},${t}\n`;});let blob=new Blob(["\uFEFF"+csv],{type:"text/csv"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="XRAY-KK-Pakan.csv";a.click();}
+function exportCSV(){if(!DATA) return;let csv="MODALITIES,REGIONS,"+MONTHS.join(",")+",TOTAL\n";buildMonthlyRows(sortByFixed(filt())).forEach(r=>{let t=MONTHS.reduce((a,b)=>a+(r[b]||0),0);csv+=`"${r.modality}","${regionLabel(r.no,r.region)}",${MONTHS.map(b=>r[b]||0).join(",")},${t}\n`;});let blob=new Blob(["\uFEFF"+csv],{type:"text/csv"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="XRAY-KK-Pakan.csv";a.click();}
 loadData(false);
-// AUTO-SYNC 2 SAAT - TAK PAYAH TEKAN REFRESH LAGI
 setInterval(async () => {
   if (!navigator.onLine) return;
   if (IS_EDITING) return;
-  if (IS_SAVING) return; // ✅ FIX: Jangan auto-sync masa tengah Save
+  if (IS_SAVING) return;
   try {
     const r = await fetch(SCRIPT_URL);
     let fresh = await r.json();
