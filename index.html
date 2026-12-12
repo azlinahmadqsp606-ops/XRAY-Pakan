@@ -30,7 +30,7 @@ setInterval(tick,1000);tick();
 function updateNet(){let el=document.getElementById('netStatus');if(!navigator.onLine){el.innerHTML='<span class="offline-badge">● OFFLINE - DATA SAVED ON THIS DEVICE, WILL SYNC WHEN ONLINE</span>';}else{el.innerHTML='';}}
 window.addEventListener('online',()=>{updateNet();document.getElementById('saveStatus').innerText="Back online - Syncing this month...";syncMonthToSheet();});
 window.addEventListener('offline',updateNet);updateNet();
-const SCRIPT_URL="https://script.google.com/macros/s/AKfycbz9cFtLRTEeGJgEo7XqU8h3cfF4NDnH4KSWBsXh5SeFKSqDyzaTB0uRq8zGcE8EeyAp/exec";
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbxKV0axeuPKcPqa4SH-CYdlrcRNur0MXSKOatQjc0pH11X4eovexNipHnEejpG_hKAB/exec";
 const MONTHS=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];const MONTH_NAMES={JAN:"January",FEB:"February",MAR:"March",APR:"April",MAY:"May",JUN:"June",JUL:"July",AUG:"August",SEP:"September",OCT:"October",NOV:"November",DEC:"December"};
 const FIXED={"GENERAL RADIOGRAPHY":["Abdomen & KUB","Chest","Extremities","Pelvis","Skeletal Survey","Spines","Skull & Facial Bones","Others","EXTERNAL CASES"],"HARD COPY / SOFT COPY / DIGITIZATION":["Digitization","Hard Copy","Soft Copy"]};
 let DATA=null,TAB="daily",SAVE_TIMER=null,IS_EDITING=false;
@@ -186,4 +186,24 @@ if(TAB==="yearly"){let colspan=2+1+1;html+=`<div class='card'><h3>YEARLY - ${get
 document.getElementById('kpi').innerHTML=kpi;document.getElementById('content').innerHTML=html;}
 function exportCSV(){if(!DATA) return;let csv="MODALITIES,REGIONS,"+MONTHS.join(",")+",TOTAL\n";buildMonthlyRows(filt()).forEach(r=>{let t=MONTHS.reduce((a,b)=>a+(r[b]||0),0);csv+=`"${r.modality}","${regionLabel(r.no,r.region)}",${MONTHS.map(b=>r[b]||0).join(",")},${t}\n`;});let blob=new Blob(["\uFEFF"+csv],{type:"text/csv"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="XRAY-KK-Pakan.csv";a.click();}
 loadData(false);
+// AUTO-SYNC 2 SAAT - TAK PAYAH TEKAN REFRESH LAGI
+setInterval(async () => {
+  if (!navigator.onLine) return;
+  if (IS_EDITING) return;
+  try {
+    const r = await fetch(SCRIPT_URL);
+    let fresh = await r.json();
+    if (fresh && fresh.harian) {
+      let oldStr = JSON.stringify(DATA ? DATA.harian || [] : []);
+      let newStr = JSON.stringify(fresh.harian || []);
+      if (oldStr !== newStr) {
+        if (!DATA) DATA = fresh;
+        else { DATA.harian = fresh.harian; DATA.data = fresh.data; }
+        saveCache();
+        render();
+        document.getElementById('saveStatus').innerText = "Auto-synced - " + new Date().toLocaleTimeString();
+      }
+    }
+  } catch(e) {}
+}, 2000);
 </script></body></html>
