@@ -16,6 +16,10 @@ header p{font-size:13px;opacity:.9;margin-top:4px}
 .wrap{height:calc(100vh - 132px);padding:10px}
 iframe{width:100%;height:100%;border:0;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.1)}
 .hide{display:none}
+.tbcp-box{text-align:center;padding:60px 20px;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.tbcp-box h2{color:#0b3d91;margin-bottom:10px}
+.tbcp-box p{color:#555;margin-bottom:20px}
+.tbcp-box a{display:inline-block;background:#0b3d91;color:#fff;padding:14px 28px;border-radius:10px;text-decoration:none;font-weight:800;font-size:18px}
 </style>
 </head>
 <body>
@@ -29,12 +33,16 @@ iframe{width:100%;height:100%;border:0;border-radius:12px;background:#fff;box-sh
 </div>
 <div class="wrap">
 <iframe id="frameXray" src="xray.html"></iframe>
-<iframe id="frameTbcp" class="hide" src="https://script.google.com/macros/s/AKfycbzKU4klgOs6nWuRh9TyXnRiiRBNOjQzGL_sawvHnb7tV7siZR6Uh4wERsKK2_nlqxkx6w/exec"></iframe>
+<div id="boxTbcp" class="tbcp-box hide">
+<h2>🫁 TBCP - PAKAN</h2>
+<p>Google tak bagi TBCP buka dalam frame ni. Tekan butang bawah untuk buka TBCP.</p>
+<a href="https://script.google.com/macros/s/AKfycbzKU4klgOs6nWuRh9TyXnRiiRBNOjQzGL_sawvHnb7tV7siZR6Uh4wERsKK2_nlqxkx6w/exec" target="_blank">BUKA TBCP ➜</a>
+</div>
 </div>
 <script>
 function showTab(t){
 document.getElementById('frameXray').classList.toggle('hide', t!=='xray');
-document.getElementById('frameTbcp').classList.toggle('hide', t!=='tbcp');
+document.getElementById('boxTbcp').classList.toggle('hide', t!=='tbcp');
 document.getElementById('btnXray').classList.toggle('active', t==='xray');
 document.getElementById('btnTbcp').classList.toggle('active', t==='tbcp');
 }
