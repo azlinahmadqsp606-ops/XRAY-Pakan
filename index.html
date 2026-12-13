@@ -23,31 +23,31 @@ iframe{width:100%;height:100%;border:0;border-radius:12px;background:#fff;box-sh
 .pwbox{position:relative}
 .pwbox input{width:100%;padding:18px 50px 18px 18px;border:2px solid #0f4a44;border-radius:12px;font-size:20px;text-align:center;outline:none;background:#fff}
 .eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:22px;cursor:pointer}
-.card button.loginbtn{width:100%;margin-top:16px;padding:18px;border:0;border-radius:12px;background:#0f4a44;color:#fff;font-weight:800;font-size:20px;letter-spacing:1px;cursor:pointer}
+.loginbtn{width:100%;margin-top:16px;padding:18px;border:0;border-radius:12px;background:#0f4a44;color:#fff;font-weight:800;font-size:20px;letter-spacing:1px;cursor:pointer}
 .err{color:#d00;font-size:14px;margin-top:10px;min-height:18px}
 </style>
 </head>
 <body>
 <div id="loginBox" class="login">
-<form class="card" onsubmit="doLogin();return false;">
+<div class="card">
 <h1>XRAY KK PAKAN</h1>
 <div class="pwbox">
 <input id="pw" type="password" placeholder="Password" autocomplete="off">
 <button type="button" class="eye" onclick="togglePw()">👁️</button>
 </div>
 <div id="err" class="err"></div>
-<button type="submit" class="loginbtn">LOGIN</button>
-</form>
+<button type="button" class="loginbtn" onclick="doLogin()">LOGIN</button>
+</div>
 </div>
 
 <div id="mainBox" class="hide">
 <header>
 <h1>RADIOLOGY WORKLOAD REPORT</h1>
 <p>RADIOLOGY UNIT | PAKAN HEALTH CLINIC</p>
-<button class="topbtn" onclick="changePw()">⚙️ Tukar Password</button>
+<button class="topbtn" onclick="alert('Untuk tukar password, bagitau saya password baru.')">⚙️ Tukar Password</button>
 </header>
 <div class="tabs">
-<button id="btnXray" class="active" onclick="showTab('xray')">📷 XRAY</button>
+<button id="btnXray" class="active" onclick="showTab()">📷 XRAY</button>
 <button id="btnTbcp" onclick="openTbcp()">🫁 TBCP</button>
 </div>
 <div class="wrap">
@@ -56,32 +56,29 @@ iframe{width:100%;height:100%;border:0;border-radius:12px;background:#fff;box-sh
 </div>
 
 <script>
-var MY_PW = 'Pakan2026';
 function togglePw(){
 var e=document.getElementById('pw');
 e.type = e.type==='password' ? 'text' : 'password';
 }
 function doLogin(){
 var v=document.getElementById('pw').value.trim();
-if(v.toLowerCase()===MY_PW.toLowerCase()){
-document.getElementById('loginBox').classList.add('hide');
+if(v.toLowerCase()==='pakan2026'){
+document.getElementById('loginBox').style.display='none';
 document.getElementById('mainBox').classList.remove('hide');
 }else{
-document.getElementById('err').textContent='Password salah. Cuba lagi. Yang awak taip: ' + v;
+document.getElementById('err').textContent='Password salah. Yang awak taip: ' + v;
 document.getElementById('pw').value='';
-document.getElementById('pw').focus();
 }
 }
-function showTab(t){
-document.getElementById('frameXray').classList.remove('hide');
+document.getElementById('pw').addEventListener('keydown', function(e){
+if(e.key==='Enter'){ doLogin(); }
+});
+function showTab(){
 document.getElementById('btnXray').classList.add('active');
 document.getElementById('btnTbcp').classList.remove('active');
 }
 function openTbcp(){
 window.open('https://script.google.com/macros/s/AKfycbzKU4klgOs6nWuRh9TyXnRiiRBNOjQzGL_sawvHnb7tV7siZR6Uh4wERsKK2_nlqxkx6w/exec','_blank');
-}
-function changePw(){
-alert('Untuk tukar password, bagitau saya password baru, saya tukarkan dalam kod.');
 }
 </script>
 </body>
