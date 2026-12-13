@@ -18,25 +18,21 @@ header p{font-size:13px;opacity:.9;margin-top:4px}
 iframe{width:100%;height:100%;border:0;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.1)}
 .hide{display:none}
 .login{position:fixed;inset:0;background:#0f5a52;display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
-.card{background:#f2f2f2;width:100%;max-width:480px;border-radius:16px;padding:40px 36px;text-align:center}
-.card h1{color:#0f4a44;font-size:38px;letter-spacing:1px}
-.card .sub{color:#333;font-size:18px;margin:22px 0 28px}
+.card{background:#f2f2f2;width:100%;max-width:480px;border-radius:16px;padding:50px 36px;text-align:center}
+.card h1{color:#0f4a44;font-size:38px;letter-spacing:1px;margin-bottom:30px}
 .card input{width:100%;padding:18px;border:2px solid #0f4a44;border-radius:12px;font-size:20px;text-align:center;outline:none;background:#fff}
 .card button{width:100%;margin-top:16px;padding:18px;border:0;border-radius:12px;background:#0f4a44;color:#fff;font-weight:800;font-size:20px;letter-spacing:1px;cursor:pointer}
-.hint{color:#666;font-size:12px;margin-top:14px}
 .err{color:#d00;font-size:14px;margin-top:10px;min-height:18px}
 </style>
 </head>
 <body>
 <div id="loginBox" class="login">
-<div class="card">
+<form class="card" onsubmit="doLogin();return false;">
 <h1>XRAY KK PAKAN</h1>
-<div class="sub">Staff Only - Sila Login</div>
-<input id="pw" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+<input id="pw" type="password" placeholder="Password" autocomplete="off">
 <div id="err" class="err"></div>
-<button onclick="doLogin()">LOGIN</button>
-<div class="hint">Tekan Enter atau klik LOGIN</div>
-</div>
+<button type="submit">LOGIN</button>
+</form>
 </div>
 
 <div id="mainBox" class="hide">
@@ -55,15 +51,16 @@ iframe{width:100%;height:100%;border:0;border-radius:12px;background:#fff;box-sh
 </div>
 
 <script>
-function getPw(){ return localStorage.getItem('pakan_pw') || 'Pakan2026'; }
+function getPw(){ return (localStorage.getItem('pakan_pw') || 'Pakan2026').trim(); }
 function doLogin(){
-var v=document.getElementById('pw').value;
+var v=document.getElementById('pw').value.trim();
 if(v===getPw()){
 document.getElementById('loginBox').classList.add('hide');
 document.getElementById('mainBox').classList.remove('hide');
 }else{
 document.getElementById('err').textContent='Password salah. Cuba lagi.';
 document.getElementById('pw').value='';
+document.getElementById('pw').focus();
 }
 }
 function showTab(t){
@@ -77,11 +74,11 @@ window.open('https://script.google.com/macros/s/AKfycbzKU4klgOs6nWuRh9TyXnRiiRBN
 function changePw(){
 var lama=prompt('Masukkan password lama:');
 if(lama===null) return;
-if(lama!==getPw()){ alert('Password lama salah!'); return; }
+if(lama.trim()!==getPw()){ alert('Password lama salah!'); return; }
 var baru=prompt('Masukkan password baru:');
 if(!baru){ alert('Batal. Password tak ditukar.'); return; }
-localStorage.setItem('pakan_pw', baru);
-alert('Password dah ditukar! Lepas ni guna password baru: ' + baru);
+localStorage.setItem('pakan_pw', baru.trim());
+alert('Password dah ditukar! Lepas ni guna password baru: ' + baru.trim());
 }
 </script>
 </body>
