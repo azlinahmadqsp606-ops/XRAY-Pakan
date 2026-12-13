@@ -3,57 +3,184 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>XRAY KK PAKAN</title>
+<title>XRAY KK PAKAN - RADIOLOGY WORKLOAD REPORT</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#eef2f7}
-header{background:#0b3d91;color:#fff;text-align:center;padding:16px 10px}
-header h1{font-size:22px}
-header p{font-size:13px;opacity:.9;margin-top:4px}
-.hide{display:none}
+body{font-family:Arial,Helvetica,sans-serif;background:#eef2f7;color:#222}
+.hide{display:none!important}
+/* LOGIN */
 .login{position:fixed;inset:0;background:#0f5a52;display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
-.card{background:#f2f2f2;width:100%;max-width:480px;border-radius:16px;padding:50px 36px;text-align:center}
-.card h1{color:#0f4a44;font-size:38px;margin-bottom:30px}
+.card{background:#f2f2f2;width:100%;max-width:480px;border-radius:16px;padding:50px 36px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.card h1{color:#0f4a44;font-size:38px;margin-bottom:8px}
+.card .sub{color:#666;font-size:14px;margin-bottom:30px}
 .pwbox{position:relative}
 .pwbox input{width:100%;padding:18px 50px 18px 18px;border:2px solid #0f4a44;border-radius:12px;font-size:20px;text-align:center;outline:none}
-.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:22px;cursor:pointer}
+.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:22px;cursor:pointer;padding:6px}
 .loginbtn{width:100%;margin-top:16px;padding:18px;border:0;border-radius:12px;background:#0f4a44;color:#fff;font-weight:800;font-size:20px;cursor:pointer}
 .err{color:#d00;font-size:14px;margin-top:10px;min-height:18px}
-.section{padding:12px}
-.section h2{background:#0b3d91;color:#fff;padding:12px;border-radius:10px 10px 0 0;font-size:18px}
-iframe{width:100%;height:900px;border:0;background:#fff;border-radius:0 0 12px 12px}
-.openbtn{display:block;text-align:center;background:#0f4a44;color:#fff;padding:14px;border-radius:10px;font-weight:800;text-decoration:none;margin:10px 0}
+.hint{margin-top:18px;font-size:12px;color:#888}
+/* HEADER */
+header{background:#0b3d91;color:#fff;text-align:center;padding:18px 12px;position:sticky;top:0;z-index:50}
+header h1{font-size:24px}
+header p{font-size:13px;opacity:.9;margin-top:4px}
+.wrap{max-width:1250px;margin:0 auto;padding:14px 12px 40px 12px}
+/* RINGKASAN */
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.box{background:#fff;border-radius:12px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.box b{font-size:32px;display:block;color:#0b3d91}
+.box span{font-size:13px;color:#666}
+.box.green b{color:#0f5a52}
+.box.orange b{color:#c46a00}
+/* FILTER */
+.filter{background:#fff;border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.filter label{font-size:12px;font-weight:700;color:#555;display:block;margin-bottom:4px}
+.filter input,.filter select{padding:10px;border:1px solid #ccc;border-radius:8px;font-size:14px}
+.filter button{padding:11px 16px;border:0;border-radius:8px;font-weight:800;cursor:pointer;background:#0b3d91;color:#fff}
+/* BORANG */
+.form{background:#fff;border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.form h2{font-size:18px;margin-bottom:12px;color:#0b3d91}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid label{font-size:12px;font-weight:700;color:#555;display:block;margin-bottom:4px}
+.grid input,.grid select{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font-size:14px}
+.grid .full{grid-column:span 2}
+.savebtn{margin-top:14px;width:100%;padding:14px;border:0;border-radius:10px;background:#0f4a44;color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+/* TABLE - SATU TABLE SAJA UNTUK XRAY + TBCP */
+.tablebox{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.tablebox h2{background:#0b3d91;color:#fff;padding:14px 16px;font-size:18px}
+.tablebox h2 span{font-weight:400;font-size:13px;opacity:.85}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:1000px}
+th{background:#dbe4f0;color:#0b3d91;padding:11px 8px;font-size:13px;text-align:left;white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid #eee;font-size:14px;vertical-align:top}
+tr:nth-child(even) td{background:#f8fafd}
+.badge{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800;color:#fff;white-space:nowrap}
+.badge.xray{background:#0b3d91}
+.badge.tbcp{background:#0f5a52}
+.del{background:#d00;color:#fff;border:0;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px}
+.empty{padding:30px;text-align:center;color:#888}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px}
+.foot button{padding:10px 14px;border:0;border-radius:8px;font-weight:800;cursor:pointer}
+.btn-print{background:#0b3d91;color:#fff}
+.btn-clear{background:#eee}
+footer{text-align:center;padding:20px 10px;font-size:12px;color:#888}
+@media(max-width:800px){
+.summary{grid-template-columns:repeat(2,1fr)}
+.grid{grid-template-columns:repeat(2,1fr)}
+.grid .full{grid-column:span 2}
+}
+@media print{
+header,.summary,.filter,.form,.foot,footer{display:none!important}
+body{background:#fff}
+.wrap{padding:0;max-width:none}
+}
 </style>
 </head>
 <body>
+
+<!-- ================= LOGIN - SEKALI SAJA ================= -->
 <div id="loginBox" class="login">
 <div class="card">
 <h1>XRAY KK PAKAN</h1>
+<div class="sub">RADIOLOGY UNIT | PAKAN HEALTH CLINIC</div>
 <div class="pwbox">
 <input id="pw" type="password" placeholder="Password" autocomplete="off">
 <button type="button" class="eye" onclick="togglePw()">👁️</button>
 </div>
 <div id="err" class="err"></div>
 <button type="button" class="loginbtn" onclick="doLogin()">LOGIN</button>
+<div class="hint">Password: Pakan2026</div>
 </div>
 </div>
 
+<!-- ================= LEPAS LOGIN - 1 PAPARAN SAJA ================= -->
 <div id="mainBox" class="hide">
 <header>
 <h1>RADIOLOGY WORKLOAD REPORT</h1>
-<p>RADIOLOGY UNIT | PAKAN HEALTH CLINIC</p>
+<p>RADIOLOGY UNIT | PAKAN HEALTH CLINIC | XRAY + TBCP - SATU FORMAT, SATU REPORT</p>
 </header>
 
-<div class="section">
-<h2>📷 XRAY</h2>
-<iframe id="frameXray" src="xray.html"></iframe>
+<div class="wrap">
+
+<!-- RINGKASAN - KIRA SEKALI -->
+<div class="summary">
+<div class="box"><b id="cTotal">0</b><span>JUMLAH KESELURUHAN</span></div>
+<div class="box"><b id="cXray">0</b><span>📷 JUMLAH XRAY</span></div>
+<div class="box green"><b id="cTbcp">0</b><span>🫁 JUMLAH TBCP</span></div>
+<div class="box orange"><b id="cToday">0</b><span>📅 HARI INI</span></div>
 </div>
 
-<div class="section">
-<h2>🫁 TBCP</h2>
-<a class="openbtn" href="https://script.google.com/macros/s/AKfycbzKU4klgOs6nWuRh9TyXnRiiRBNOjQzGL_sawvHnb7tV7siZR6Uh4wERsKK2_nlqxkx6w/exec" target="_blank">KLIK SINI KALAU TBCP BAWAH TAK KELUAR ➜</a>
-<iframe src="https://script.google.com/macros/s/AKfycbzKU4klgOs6nWuRh9TyXnRiiRBNOjQzGL_sawvHnb7tV7siZR6Uh4wERsKK2_nlqxkx6w/exec"></iframe>
+<!-- FILTER -->
+<div class="filter">
+<div><label>TAPIS JENIS</label>
+<select id="fJenis" onchange="render()">
+<option value="ALL">SEMUA - XRAY + TBCP</option>
+<option value="XRAY">📷 XRAY SAHAJA</option>
+<option value="TBCP">🫁 TBCP SAHAJA</option>
+</select></div>
+<div><label>TARIKH DARI</label><input type="date" id="fDari" onchange="render()"></div>
+<div><label>TARIKH HINGGA</label><input type="date" id="fHingga" onchange="render()"></div>
+<div><label>CARI NAMA / NO. KAD</label><input type="text" id="fCari" placeholder="Taip nama..." oninput="render()"></div>
+<div><button onclick="resetFilter()">RESET</button></div>
 </div>
+
+<!-- BORANG TAMBAH - SATU BORANG UNTUK DUA-DUA -->
+<div class="form">
+<h2>➕ TAMBAH REKOD BARU - Pilih XRAY atau TBCP kat bawah ni</h2>
+<div class="grid">
+<div><label>JENIS *</label>
+<select id="inJenis">
+<option value="XRAY">📷 XRAY</option>
+<option value="TBCP">🫁 TBCP</option>
+</select></div>
+<div><label>TARIKH *</label><input type="date" id="inTarikh"></div>
+<div><label>NO. KAD PENGENALAN / NO. PESAKIT</label><input type="text" id="inNo" placeholder="Contoh: 880101-13-XXXX"></div>
+<div><label>NAMA PESAKIT *</label><input type="text" id="inNama" placeholder="Nama penuh"></div>
+<div><label>JANTINA</label>
+<select id="inJantina"><option value="LELAKI">LELAKI</option><option value="PEREMPUAN">PEREMPUAN</option></select></div>
+<div><label>UMUR</label><input type="number" id="inUmur" placeholder="Umur"></div>
+<div><label>JENIS PEMERIKSAAN / BAHAGIAN</label>
+<select id="inExam">
+<option>CHEST</option><option>ABDOMEN</option><option>SPINE</option><option>LIMB / EXTREMITY</option><option>SKULL</option><option>PELVIS</option><option>TBCP - SPUTUM</option><option>TBCP - CHEST XRAY</option><option>TBCP - FOLLOW UP</option><option>LAIN-LAIN</option>
+</select></div>
+<div><label>KEPUTUSAN / STATUS</label>
+<select id="inResult"><option>NORMAL</option><option>ABNORMAL</option><option>PENDING</option><option>RUJUK</option><option>SELESAI</option></select></div>
+<div class="full"><label>CATATAN</label><input type="text" id="inNota" placeholder="Catatan tambahan..."></div>
+</div>
+<button class="savebtn" onclick="addData()">💾 SIMPAN REKOD</button>
+</div>
+
+<!-- TABLE - SATU TABLE CANTUM XRAY + TBCP -->
+<div class="tablebox">
+<h2>📋 SENARAI PENUH - XRAY + TBCP <span id="countText"></span></h2>
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>BIL</th>
+<th>JENIS</th>
+<th>TARIKH</th>
+<th>NO. PESAKIT</th>
+<th>NAMA PESAKIT</th>
+<th>JANTINA</th>
+<th>UMUR</th>
+<th>PEMERIKSAAN</th>
+<th>KEPUTUSAN</th>
+<th>CATATAN</th>
+<th>PADAM</th>
+</tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+<div id="emptyMsg" class="empty">Belum ada data. Tambah rekod kat borang atas tu.</div>
+<div class="foot">
+<button class="btn-print" onclick="window.print()">🖨️ PRINT REPORT</button>
+<button class="btn-clear" onclick="clearAll()">🗑️ PADAM SEMUA DATA</button>
+</div>
+</div>
+
+</div>
+<footer>XRAY KK PAKAN © 2026 | Radiology Unit | Pakan Health Clinic | XRAY + TBCP - Satu Format, Satu Report</footer>
 </div>
 
 <script>
@@ -71,18 +198,92 @@ document.getElementById('err').textContent='Password salah. Yang awak taip: ' + 
 document.getElementById('pw').value='';
 }
 }
-document.getElementById('pw').addEventListener('keydown', function(e){
-if(e.key==='Enter'){ doLogin(); }
+document.getElementById('pw').addEventListener('keydown',function(e){if(e.key==='Enter'){doLogin();}});
+
+// DATA - SIMPAN DALAM BROWSER
+var KEY='pakan_xray_tbcp_v1';
+var data=[];
+try{ data=JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ data=[]; }
+document.getElementById('inTarikh').valueAsDate=new Date();
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(data)); }
+function resetFilter(){
+document.getElementById('fJenis').value='ALL';
+document.getElementById('fDari').value='';
+document.getElementById('fHingga').value='';
+document.getElementById('fCari').value='';
+render();
+}
+function addData(){
+var j=document.getElementById('inJenis').value;
+var t=document.getElementById('inTarikh').value;
+var n=document.getElementById('inNama').value.trim();
+if(!t||!n){ alert('Sila isi Tarikh dan Nama Pesakit dulu.'); return; }
+data.unshift({
+jenis:j, tarikh:t,
+no:document.getElementById('inNo').value.trim(),
+nama:n,
+jantina:document.getElementById('inJantina').value,
+umur:document.getElementById('inUmur').value,
+exam:document.getElementById('inExam').value,
+result:document.getElementById('inResult').value,
+nota:document.getElementById('inNota').value.trim()
 });
-document.getElementById('frameXray').addEventListener('load', function(){
-try{
-var doc=this.contentDocument || this.contentWindow.document;
-var lb=doc.getElementById('loginBox');
-if(lb){ lb.style.display='none'; }
-var mb=doc.getElementById('mainBox');
-if(mb){ mb.classList.remove('hide'); mb.style.display='block'; }
-}catch(e){}
+document.getElementById('inNo').value='';
+document.getElementById('inNama').value='';
+document.getElementById('inUmur').value='';
+document.getElementById('inNota').value='';
+save(); render();
+alert('Dah simpan! Jenis: '+j+' | Nama: '+n);
+}
+function delData(i){
+if(confirm('Padam rekod ni?')){
+data.splice(i,1); save(); render();
+}
+}
+function clearAll(){
+if(confirm('Padam SEMUA data XRAY + TBCP?')){
+data=[]; save(); render();
+}
+}
+function render(){
+var jenis=document.getElementById('fJenis').value;
+var dari=document.getElementById('fDari').value;
+var hingga=document.getElementById('fHingga').value;
+var cari=document.getElementById('fCari').value.toLowerCase();
+var today=new Date().toISOString().slice(0,10);
+var cx=0, ct=0, ctoday=0;
+data.forEach(function(r){
+if(r.jenis==='XRAY') cx++;
+if(r.jenis==='TBCP') ct++;
+if(r.tarikh===today) ctoday++;
 });
+document.getElementById('cTotal').textContent=data.length;
+document.getElementById('cXray').textContent=cx;
+document.getElementById('cTbcp').textContent=ct;
+document.getElementById('cToday').textContent=ctoday;
+var list=data.filter(function(r){
+if(jenis!=='ALL' && r.jenis!==jenis) return false;
+if(dari && r.tarikh<dari) return false;
+if(hingga && r.tarikh>hingga) return false;
+if(cari && !((r.nama||'').toLowerCase().includes(cari) || (r.no||'').toLowerCase().includes(cari))) return false;
+return true;
+});
+document.getElementById('countText').textContent=' - '+list.length+' rekod dipaparkan';
+var tb=document.getElementById('tbody');
+tb.innerHTML='';
+list.forEach(function(r,idx){
+var realIdx=data.indexOf(r);
+var tr=document.createElement('tr');
+tr.innerHTML='<td>'+(idx+1)+'</td>'+
+'<td><span class="badge '+(r.jenis==='XRAY'?'xray':'tbcp')+'">'+(r.jenis==='XRAY'?'📷 XRAY':'🫁 TBCP')+'</span></td>'+
+'<td>'+r.tarikh+'</td><td>'+(r.no||'-')+'</td><td><b>'+r.nama+'</b></td><td>'+r.jantina+'</td><td>'+(r.umur||'-')+'</td><td>'+r.exam+'</td><td>'+r.result+'</td><td>'+(r.nota||'-')+'</td>'+
+'<td><button class="del" onclick="delData('+realIdx+')">Padam</button></td>';
+tb.appendChild(tr);
+});
+document.getElementById('emptyMsg').style.display=list.length?'none':'block';
+}
+render();
 </script>
 </body>
 </html>
