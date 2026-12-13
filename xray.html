@@ -12,6 +12,7 @@ td.sub-general{background:#93c5fd!important;font-weight:bold;color:#1e3a8a}td.su
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}.kpi div{background:#fff;padding:10px;border-radius:10px;text-align:center}.kpi b{font-size:20px;color:#0f766e;display:block}
 .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}@media(max-width:800px){.chart-grid{grid-template-columns:1fr}}.chart-card{background:#fff;border-radius:10px;padding:12px}.chart-card h3{margin:0 0 6px;font-size:14px;color:#0f4a44;text-align:center}.chart-card p{margin:4px 0 0;font-size:11px;color:#64748b;text-align:center}.legend{display:flex;gap:10px;justify-content:center;font-size:11px;font-weight:bold;margin-top:6px;flex-wrap:wrap}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
 .stat-picker{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}.stat-picker button{padding:9px 16px;border-radius:999px;border:1px solid #7c3aed;background:#fff;color:#7c3aed;font-weight:bold;cursor:pointer}.stat-picker button.active{background:#7c3aed;color:#fff}
+.period-picker{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}.period-picker button{padding:9px 18px;border-radius:999px;border:1px solid #0f766e;background:#fff;color:#0f766e;font-weight:bold;cursor:pointer}.period-picker button.active{background:#0f766e;color:#fff}
 input.jumlah{width:52px;padding:4px;text-align:center;border:2px solid #0f766e;border-radius:6px;font-weight:bold}
 .locked-badge{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:bold}
 </style></head><body>
@@ -31,6 +32,7 @@ var DATA={harian:[]};
 var TAB="daily";
 var IS_EDITING=false;
 var CHART_TYPE="bar";
+var STAT_PERIOD="monthly";
 function fmt(n){return Number(n||0).toLocaleString('en-US');}
 function isGeneral(m){return String(m||"").toUpperCase().indexOf("GENERAL")>-1;}
 function isHard(m){return String(m||"").toUpperCase().indexOf("HARD")>-1||String(m||"").toUpperCase().indexOf("DIGITIZATION")>-1;}
@@ -40,6 +42,7 @@ function getMonthIdx(){return MONTHS.indexOf(document.getElementById('monthSel')
 function initSelectors(){var ys=document.getElementById('yearSel');if(ys&&!ys.innerHTML){var h="";for(var y=2026;y<=2035;y++)h+="<option "+(y===2026?"selected":"")+">"+y+"</option>";ys.innerHTML=h;}var ms=document.getElementById('monthSel');if(ms&&!ms.innerHTML){ms.innerHTML=MONTHS.map(function(b){return "<option "+(b==="DEC"?"selected":"")+">"+b+"</option>";}).join("");}}
 function showTab(t,b){TAB=t;var btns=document.querySelectorAll('.tabs button');for(var i=0;i<btns.length;i++)btns[i].classList.remove('active');b.classList.add('active');render();}
 function setChartType(t){CHART_TYPE=t;render();}
+function setStatPeriod(p){STAT_PERIOD=p;render();}
 function onModChange(){var mod=document.getElementById('modSel').value;var regions=[];if(mod==="ALL")regions=FIXED["GENERAL RADIOGRAPHY"].concat(FIXED["HARD COPY / SOFT COPY / DIGITIZATION"],FIXED["TBCP CASES"]);else if(mod.indexOf("GENERAL")>-1)regions=FIXED["GENERAL RADIOGRAPHY"];else if(mod.indexOf("HARD")>-1)regions=FIXED["HARD COPY / SOFT COPY / DIGITIZATION"];else regions=FIXED["TBCP CASES"];document.getElementById('regionSel').innerHTML='<option value="ALL">ALL SUB CATEGORIES ('+regions.length+')</option>'+regions.map(function(r){return "<option>"+r+"</option>";}).join("");render();}
 function dailyMap(){var m={};(DATA.harian||[]).forEach(function(h){var k=h.modality+"|"+h.region+"|"+h.tarikh;m[k]=(m[k]||0)+Number(h.jumlah||0);});return m;}
 function tbcpMatch(a,b){return String(a||"").toUpperCase().replace(/[^A-Z0-9]/g,"")===String(b||"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
@@ -47,25 +50,47 @@ function tbcpValue(map,region,tarikh){var ks=Object.keys(map);for(var i=0;i<ks.l
 function allDates(y,m){var last=new Date(y,m+1,0).getDate();var out=[];for(var d=1;d<=last;d++)out.push(y+"-"+String(m+1).padStart(2,'0')+"-"+String(d).padStart(2,'0'));return out;}
 function monthVal(r,y,mi){var prefix=y+"-"+String(mi+1).padStart(2,'0');var s=0;(DATA.harian||[]).forEach(function(h){var same=isTbcp(r.modality)?(isTbcp(h.modality)&&tbcpMatch(h.region,r.region)):((h.modality===r.modality)&&(h.region===r.region));if(same&&String(h.tarikh).startsWith(prefix))s+=Number(h.jumlah||0);});return s;}
 function monthTotalForModality(modality,y,mi){var t=0;FIXED[modality].forEach(function(region){t+=monthVal({modality:modality,region:region},y,mi);});return t;}
+function yearTotalForModality(modality,y){var t=0;for(var mi=0;mi<12;mi++)t+=monthTotalForModality(modality,y,mi);return t;}
+function yearTbcpTotal(region,y){var t=0;for(var mi=0;mi<12;mi++)t+=monthVal({modality:"TBCP CASES",region:region},y,mi);return t;}
 function drawBarChart(id,groups,labels,colors){try{var c=document.getElementById(id);if(!c)return;var ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);var max=1;groups.forEach(function(g){g.forEach(function(v){if(v>max)max=v;});});var padL=32,padB=22,padT=18,padR=8;var W=c.width-padL-padR,H=c.height-padT-padB;ctx.strokeStyle="#cbd5e1";ctx.fillStyle="#64748b";ctx.font="11px Arial";ctx.textAlign="right";for(var gi=0;gi<=4;gi++){var yy=padT+H-(H*gi/4);ctx.beginPath();ctx.moveTo(padL,yy);ctx.lineTo(c.width-padR,yy);ctx.stroke();ctx.fillText(String(Math.round(max*gi/4)),padL-4,yy+3);}var groupW=W/groups.length;groups.forEach(function(g,idx){var bw=Math.min(18,(groupW-10)/g.length);var startX=padL+idx*groupW+(groupW-g.length*bw)/2;g.forEach(function(v,j){var hgt=max?H*v/max:0;var x=startX+j*bw;var y2=padT+H-hgt;ctx.fillStyle=colors[j%colors.length];ctx.fillRect(x,y2,bw-2,hgt);ctx.fillStyle="#0f172a";ctx.textAlign="center";if(v>0)ctx.fillText(String(v),x+bw/2-1,y2-4);});ctx.fillStyle="#334155";ctx.textAlign="center";ctx.fillText(labels[idx],padL+idx*groupW+groupW/2,padT+H+16);});}catch(e){}}
 function drawLineChart(id,groups,labels,colors){try{var c=document.getElementById(id);if(!c)return;var ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);var max=1;groups.forEach(function(g){g.forEach(function(v){if(v>max)max=v;});});var padL=32,padB=22,padT=18,padR=8;var W=c.width-padL-padR,H=c.height-padT-padB;ctx.strokeStyle="#e2e8f0";ctx.fillStyle="#64748b";ctx.font="11px Arial";ctx.textAlign="right";for(var gi=0;gi<=4;gi++){var yy=padT+H-(H*gi/4);ctx.beginPath();ctx.moveTo(padL,yy);ctx.lineTo(c.width-padR,yy);ctx.stroke();ctx.fillText(String(Math.round(max*gi/4)),padL-4,yy+3);}var series=groups[0].length;for(var s=0;s<series;s++){ctx.beginPath();ctx.strokeStyle=colors[s%colors.length];ctx.lineWidth=3;ctx.lineJoin="round";groups.forEach(function(g,idx){var x=padL+idx*(W/(groups.length-1||1));var y2=padT+H-(max?H*g[s]/max:0);if(idx===0)ctx.moveTo(x,y2);else ctx.lineTo(x,y2);});ctx.stroke();groups.forEach(function(g,idx){var x=padL+idx*(W/(groups.length-1||1));var y2=padT+H-(max?H*g[s]/max:0);ctx.beginPath();ctx.fillStyle=colors[s%colors.length];ctx.arc(x,y2,5,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x,y2,2,0,Math.PI*2);ctx.fill();ctx.fillStyle="#0f172a";ctx.textAlign="center";if(g[s]>0)ctx.fillText(String(g[s]),x,y2-10);});}ctx.fillStyle="#334155";ctx.textAlign="center";labels.forEach(function(lb,idx){var x=padL+idx*(W/(labels.length-1||1));ctx.fillText(lb,x,padT+H+16);});}catch(e){}}
-function drawPieChart(id,values,labels,colors){try{var c=document.getElementById(id);if(!c)return;var ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);var total=values.reduce(function(a,b){return a+b;},0);if(!total){ctx.fillStyle="#64748b";ctx.font="14px Arial";ctx.textAlign="center";ctx.fillText("No data yet for this year",c.width/2,c.height/2);return;}var cx=c.width/2,cy=c.height/2-8,r=Math.min(c.width,c.height)/2-28;var start=-Math.PI/2;values.forEach(function(v,i){var ang=total?v/total*Math.PI*2:0;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,start+ang);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();if(v>0){var mid=start+ang/2;var lx=cx+Math.cos(mid)*(r+18),ly=cy+Math.sin(mid)*(r+18);ctx.fillStyle="#0f172a";ctx.font="bold 12px Arial";ctx.textAlign="center";ctx.fillText(labels[i]+" : "+v,lx,ly);}start+=ang;});}catch(e){}}
+function drawPieChart(id,values,labels,colors){try{var c=document.getElementById(id);if(!c)return;var ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);var total=values.reduce(function(a,b){return a+b;},0);if(!total){ctx.fillStyle="#64748b";ctx.font="14px Arial";ctx.textAlign="center";ctx.fillText("No data yet",c.width/2,c.height/2);return;}var cx=c.width/2,cy=c.height/2-8,r=Math.min(c.width,c.height)/2-28;var start=-Math.PI/2;values.forEach(function(v,i){var ang=total?v/total*Math.PI*2:0;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,start+ang);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();if(v>0){var mid=start+ang/2;var lx=cx+Math.cos(mid)*(r+18),ly=cy+Math.sin(mid)*(r+18);ctx.fillStyle="#0f172a";ctx.font="bold 12px Arial";ctx.textAlign="center";ctx.fillText(labels[i]+" : "+v,lx,ly);}start+=ang;});}catch(e){}}
 function drawCharts(){
 var y=getYear();
-var groups=MONTHS.map(function(b,mi){return [monthTotalForModality("GENERAL RADIOGRAPHY",y,mi),monthTotalForModality("HARD COPY / SOFT COPY / DIGITIZATION",y,mi),monthTotalForModality("TBCP CASES",y,mi)];});
+var YEARS=[];for(var yy=2026;yy<=2035;yy++)YEARS.push(yy);
+if(STAT_PERIOD==="yearly"){
+var groupsY=YEARS.map(function(yr){return [yearTotalForModality("GENERAL RADIOGRAPHY",yr),yearTotalForModality("HARD COPY / SOFT COPY / DIGITIZATION",yr),yearTotalForModality("TBCP CASES",yr)];});
+var labelsY=YEARS.map(function(v){return String(v);});
 if(CHART_TYPE==="pie"){
-var gy=0,hy=0,ty=0;for(var mi=0;mi<12;mi++){gy+=groups[mi][0];hy+=groups[mi][1];ty+=groups[mi][2];}
+var gy=yearTotalForModality("GENERAL RADIOGRAPHY",y),hy=yearTotalForModality("HARD COPY / SOFT COPY / DIGITIZATION",y),ty=yearTotalForModality("TBCP CASES",y);
 drawPieChart("chartMain",[gy,hy,ty],["GENERAL","HARD COPY","TBCP"],["#2563eb","#16a34a","#eab308"]);
-var tb=[0,0,0,0];FIXED["TBCP CASES"].forEach(function(region,ri){for(var mj=0;mj<12;mj++)tb[ri]+=monthVal({modality:"TBCP CASES",region:region},y,mj);});
+var tb=[0,0,0,0];FIXED["TBCP CASES"].forEach(function(region,ri){tb[ri]=yearTbcpTotal(region,y);});
 drawPieChart("chartTbcp",tb,["14 Health Screening","15 DM","16 Follow-Up","17 Contact"],["#92400e","#b45309","#d97706","#f59e0b"]);
 }else if(CHART_TYPE==="line"){
+drawLineChart("chartMain",groupsY,labelsY,["#2563eb","#16a34a","#eab308"]);
+var tbGroups=YEARS.map(function(yr){return FIXED["TBCP CASES"].map(function(region){return yearTbcpTotal(region,yr);});});
+drawLineChart("chartTbcp",tbGroups,labelsY,["#92400e","#b45309","#d97706","#f59e0b"]);
+}else{
+drawBarChart("chartMain",groupsY,labelsY,["#2563eb","#16a34a","#eab308"]);
+var tbGroups2=YEARS.map(function(yr){return FIXED["TBCP CASES"].map(function(region){return yearTbcpTotal(region,yr);});});
+drawBarChart("chartTbcp",tbGroups2,labelsY,["#92400e","#b45309","#d97706","#f59e0b"]);
+}
+return;
+}
+var groups=MONTHS.map(function(b,mi){return [monthTotalForModality("GENERAL RADIOGRAPHY",y,mi),monthTotalForModality("HARD COPY / SOFT COPY / DIGITIZATION",y,mi),monthTotalForModality("TBCP CASES",y,mi)];});
+if(CHART_TYPE==="pie"){
+var gy2=0,hy2=0,ty2=0;for(var mi=0;mi<12;mi++){gy2+=groups[mi][0];hy2+=groups[mi][1];ty2+=groups[mi][2];}
+drawPieChart("chartMain",[gy2,hy2,ty2],["GENERAL","HARD COPY","TBCP"],["#2563eb","#16a34a","#eab308"]);
+var tb2=[0,0,0,0];FIXED["TBCP CASES"].forEach(function(region,ri){for(var mj=0;mj<12;mj++)tb2[ri]+=monthVal({modality:"TBCP CASES",region:region},y,mj);});
+drawPieChart("chartTbcp",tb2,["14 Health Screening","15 DM","16 Follow-Up","17 Contact"],["#92400e","#b45309","#d97706","#f59e0b"]);
+}else if(CHART_TYPE==="line"){
 drawLineChart("chartMain",groups,MONTHS,["#2563eb","#16a34a","#eab308"]);
-var tbGroups=[FIXED["TBCP CASES"].map(function(region){var t=0;for(var mj=0;mj<12;mj++)t+=monthVal({modality:"TBCP CASES",region:region},y,mj);return t;})];
-drawLineChart("chartTbcp",tbGroups,["14","15","16","17"],["#92400e"]);
+var tbGroups3=MONTHS.map(function(b,mi){return FIXED["TBCP CASES"].map(function(region){return monthVal({modality:"TBCP CASES",region:region},y,mi);});});
+drawLineChart("chartTbcp",tbGroups3,MONTHS,["#92400e","#b45309","#d97706","#f59e0b"]);
 }else{
 drawBarChart("chartMain",groups,MONTHS,["#2563eb","#16a34a","#eab308"]);
-var tbGroups2=[FIXED["TBCP CASES"].map(function(region){var t=0;for(var mj=0;mj<12;mj++)t+=monthVal({modality:"TBCP CASES",region:region},y,mj);return t;})];
-drawBarChart("chartTbcp",tbGroups2,["14 Health Screening","15 DM","16 Follow-Up","17 Contact"],["#92400e","#b45309","#d97706","#f59e0b"]);
+var tbGroups4=MONTHS.map(function(b,mi){return FIXED["TBCP CASES"].map(function(region){return monthVal({modality:"TBCP CASES",region:region},y,mi);});});
+drawBarChart("chartTbcp",tbGroups4,MONTHS,["#92400e","#b45309","#d97706","#f59e0b"]);
 }
 }
 function render(){
@@ -76,11 +101,14 @@ if(mod==="ALL"||mod.indexOf("GENERAL")>-1)build("GENERAL RADIOGRAPHY",FIXED["GEN
 if(mod==="ALL"||mod.indexOf("HARD")>-1)build("HARD COPY / SOFT COPY / DIGITIZATION",FIXED["HARD COPY / SOFT COPY / DIGITIZATION"],"ESSENTIAL RADIOLOGY SERVICES");
 if(mod==="ALL"||mod.indexOf("TBCP")>-1)build("TBCP CASES",FIXED["TBCP CASES"],"TBCP CASES");
 if(reg!=="ALL")entry=entry.filter(function(x){return x.region===reg;});
-// STATISTICS VIEW - ONLY CHARTS, NO TABLE
 if(TAB==="statistics"){
-var gy2=0,hy2=0,ty2=0;for(var mi2=0;mi2<12;mi2++){gy2+=monthTotalForModality("GENERAL RADIOGRAPHY",y,mi2);hy2+=monthTotalForModality("HARD COPY / SOFT COPY / DIGITIZATION",y,mi2);ty2+=monthTotalForModality("TBCP CASES",y,mi2);}
+var gy2=0,hy2=0,ty2=0;if(STAT_PERIOD==="yearly"){gy2=yearTotalForModality("GENERAL RADIOGRAPHY",y);hy2=yearTotalForModality("HARD COPY / SOFT COPY / DIGITIZATION",y);ty2=yearTotalForModality("TBCP CASES",y);}else{for(var mi2=0;mi2<12;mi2++){gy2+=monthTotalForModality("GENERAL RADIOGRAPHY",y,mi2);hy2+=monthTotalForModality("HARD COPY / SOFT COPY / DIGITIZATION",y,mi2);ty2+=monthTotalForModality("TBCP CASES",y,mi2);}}
+var kpiLabel = STAT_PERIOD==="yearly" ? "YEAR "+y+" - TAHUN KE TAHUN" : "YEAR "+y+" - BULAN KE BULAN";
 document.getElementById('kpi').innerHTML='<div><b>'+fmt(gy2)+'</b><span>GENERAL RADIOGRAPHY<br>YEARLY TOTAL<br>'+y+'</span></div><div><b>'+fmt(hy2)+'</b><span>HARD COPY / SOFT COPY<br>YEARLY TOTAL<br>'+y+'</span></div><div><b>'+fmt(ty2)+'</b><span>TBCP CASES<br>YEARLY TOTAL<br>'+y+'</span></div>';
-document.getElementById('content').innerHTML='<div class="card"><h3 style="text-align:center">STATISTICS - '+y+'</h3><div class="stat-picker"><button class="'+(CHART_TYPE==="bar"?"active":"")+'" onclick="setChartType(\'bar\')">📊 BAR CHART</button><button class="'+(CHART_TYPE==="line"?"active":"")+'" onclick="setChartType(\'line\')">📈 LINE CHART</button><button class="'+(CHART_TYPE==="pie"?"active":"")+'" onclick="setChartType(\'pie\')">🥧 PIE CHART</button></div><div class="chart-grid"><div class="chart-card"><h3>MONTHLY TOTAL BY CATEGORY - '+y+'</h3><canvas id="chartMain" width="560" height="260" style="width:100%;height:auto"></canvas><div class="legend"><span><span class="dot" style="background:#2563eb"></span>GENERAL</span><span><span class="dot" style="background:#16a34a"></span>HARD COPY</span><span><span class="dot" style="background:#eab308"></span>TBCP</span></div></div><div class="chart-card"><h3>TBCP BREAKDOWN - '+y+'</h3><canvas id="chartTbcp" width="560" height="260" style="width:100%;height:auto"></canvas><div class="legend"><span><span class="dot" style="background:#92400e"></span>TBCP CASES</span></div><p>14 Health Screening | 15 DM | 16 Follow-Up | 17 Contact</p></div></div><p style="text-align:center;font-size:12px;color:#64748b">Tip: Change Year above to see other year. Change Category above to filter.</p></div>';
+var titleMain = STAT_PERIOD==="yearly" ? "YEAR TO YEAR COMPARISON - 2026 TO 2035" : "MONTHLY TOTAL BY CATEGORY - "+y;
+var titleTbcp = STAT_PERIOD==="yearly" ? "TBCP BREAKDOWN - YEAR TO YEAR" : "TBCP BREAKDOWN - "+y;
+var notePeriod = STAT_PERIOD==="yearly" ? "YEARLY: Bandingkan 2026 vs 2027 vs 2028... Line Chart paling nampak naik / turun tahun ke tahun." : "MONTHLY: Pecahan bulan ke bulan dalam tahun "+y+". Tukar Year kat atas untuk tengok tahun lain.";
+document.getElementById('content').innerHTML='<div class="card"><h3 style="text-align:center">STATISTICS - '+kpiLabel+'</h3><div class="period-picker"><button class="'+(STAT_PERIOD==="monthly"?"active":"")+'" onclick="setStatPeriod(\'monthly\')">📅 MONTHLY - BULAN KE BULAN</button><button class="'+(STAT_PERIOD==="yearly"?"active":"")+'" onclick="setStatPeriod(\'yearly\')">📆 YEARLY - TAHUN KE TAHUN</button></div><div class="stat-picker"><button class="'+(CHART_TYPE==="bar"?"active":"")+'" onclick="setChartType(\'bar\')">📊 BAR CHART</button><button class="'+(CHART_TYPE==="line"?"active":"")+'" onclick="setChartType(\'line\')">📈 LINE CHART</button><button class="'+(CHART_TYPE==="pie"?"active":"")+'" onclick="setChartType(\'pie\')">🥧 PIE CHART</button></div><div class="chart-grid"><div class="chart-card"><h3>'+titleMain+'</h3><canvas id="chartMain" width="560" height="260" style="width:100%;height:auto"></canvas><div class="legend"><span><span class="dot" style="background:#2563eb"></span>GENERAL</span><span><span class="dot" style="background:#16a34a"></span>HARD COPY</span><span><span class="dot" style="background:#eab308"></span>TBCP</span></div></div><div class="chart-card"><h3>'+titleTbcp+'</h3><canvas id="chartTbcp" width="560" height="260" style="width:100%;height:auto"></canvas><div class="legend"><span><span class="dot" style="background:#92400e"></span>TBCP CASES</span></div><p>14 Health Screening | 15 DM | 16 Follow-Up | 17 Contact</p></div></div><p style="text-align:center;font-size:12px;color:#64748b">'+notePeriod+'</p></div>';
 drawCharts();return;
 }
 var html="",kpi="";
