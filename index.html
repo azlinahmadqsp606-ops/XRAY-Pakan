@@ -7,24 +7,22 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#eef2f7}
-header{background:#0b3d91;color:#fff;text-align:center;padding:16px 10px;position:relative}
-header h1{font-size:22px;letter-spacing:1px}
+header{background:#0b3d91;color:#fff;text-align:center;padding:16px 10px}
+header h1{font-size:22px}
 header p{font-size:13px;opacity:.9;margin-top:4px}
-.topbtn{position:absolute;top:12px;right:10px;background:rgba(255,255,255,.2);color:#fff;border:0;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700}
-.tabs{display:flex;gap:8px;justify-content:center;padding:12px;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 2px 6px rgba(0,0,0,.1)}
-.tabs button{flex:1;max-width:220px;padding:12px;border:0;border-radius:10px;font-weight:800;font-size:16px;cursor:pointer;background:#dbe4f0;color:#0b3d91}
-.tabs button.active{background:#0b3d91;color:#fff}
-.wrap{height:calc(100vh - 132px);padding:10px}
-iframe{width:100%;height:100%;border:0;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.1)}
 .hide{display:none}
 .login{position:fixed;inset:0;background:#0f5a52;display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
 .card{background:#f2f2f2;width:100%;max-width:480px;border-radius:16px;padding:50px 36px;text-align:center}
-.card h1{color:#0f4a44;font-size:38px;letter-spacing:1px;margin-bottom:30px}
+.card h1{color:#0f4a44;font-size:38px;margin-bottom:30px}
 .pwbox{position:relative}
-.pwbox input{width:100%;padding:18px 50px 18px 18px;border:2px solid #0f4a44;border-radius:12px;font-size:20px;text-align:center;outline:none;background:#fff}
+.pwbox input{width:100%;padding:18px 50px 18px 18px;border:2px solid #0f4a44;border-radius:12px;font-size:20px;text-align:center;outline:none}
 .eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:22px;cursor:pointer}
-.loginbtn{width:100%;margin-top:16px;padding:18px;border:0;border-radius:12px;background:#0f4a44;color:#fff;font-weight:800;font-size:20px;letter-spacing:1px;cursor:pointer}
+.loginbtn{width:100%;margin-top:16px;padding:18px;border:0;border-radius:12px;background:#0f4a44;color:#fff;font-weight:800;font-size:20px;cursor:pointer}
 .err{color:#d00;font-size:14px;margin-top:10px;min-height:18px}
+.section{padding:12px}
+.section h2{background:#0b3d91;color:#fff;padding:12px;border-radius:10px 10px 0 0;font-size:18px}
+iframe{width:100%;height:900px;border:0;background:#fff;border-radius:0 0 12px 12px}
+.openbtn{display:block;text-align:center;background:#0f4a44;color:#fff;padding:14px;border-radius:10px;font-weight:800;text-decoration:none;margin:10px 0}
 </style>
 </head>
 <body>
@@ -44,14 +42,17 @@ iframe{width:100%;height:100%;border:0;border-radius:12px;background:#fff;box-sh
 <header>
 <h1>RADIOLOGY WORKLOAD REPORT</h1>
 <p>RADIOLOGY UNIT | PAKAN HEALTH CLINIC</p>
-<button class="topbtn" onclick="alert('Untuk tukar password, bagitau saya password baru.')">⚙️ Tukar Password</button>
 </header>
-<div class="tabs">
-<button id="btnXray" class="active" onclick="showTab()">📷 XRAY</button>
-<button id="btnTbcp" onclick="openTbcp()">🫁 TBCP</button>
-</div>
-<div class="wrap">
+
+<div class="section">
+<h2>📷 XRAY</h2>
 <iframe id="frameXray" src="xray.html"></iframe>
+</div>
+
+<div class="section">
+<h2>🫁 TBCP</h2>
+<a class="openbtn" href="https://script.google.com/macros/s/AKfycbzKU4klgOs6nWuRh9TyXnRiiRBNOjQzGL_sawvHnb7tV7siZR6Uh4wERsKK2_nlqxkx6w/exec" target="_blank">KLIK SINI KALAU TBCP BAWAH TAK KELUAR ➜</a>
+<iframe src="https://script.google.com/macros/s/AKfycbzKU4klgOs6nWuRh9TyXnRiiRBNOjQzGL_sawvHnb7tV7siZR6Uh4wERsKK2_nlqxkx6w/exec"></iframe>
 </div>
 </div>
 
@@ -73,13 +74,15 @@ document.getElementById('pw').value='';
 document.getElementById('pw').addEventListener('keydown', function(e){
 if(e.key==='Enter'){ doLogin(); }
 });
-function showTab(){
-document.getElementById('btnXray').classList.add('active');
-document.getElementById('btnTbcp').classList.remove('active');
-}
-function openTbcp(){
-window.open('https://script.google.com/macros/s/AKfycbzKU4klgOs6nWuRh9TyXnRiiRBNOjQzGL_sawvHnb7tV7siZR6Uh4wERsKK2_nlqxkx6w/exec','_blank');
-}
+document.getElementById('frameXray').addEventListener('load', function(){
+try{
+var doc=this.contentDocument || this.contentWindow.document;
+var lb=doc.getElementById('loginBox');
+if(lb){ lb.style.display='none'; }
+var mb=doc.getElementById('mainBox');
+if(mb){ mb.classList.remove('hide'); mb.style.display='block'; }
+}catch(e){}
+});
 </script>
 </body>
 </html>
