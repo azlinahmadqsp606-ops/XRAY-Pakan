@@ -7,9 +7,6 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#eef2f7}
-header{background:#0b3d91;color:#fff;text-align:center;padding:16px 10px}
-header h1{font-size:22px}
-header p{font-size:13px;opacity:.9;margin-top:4px}
 .hide{display:none}
 .login{position:fixed;inset:0;background:#0f5a52;display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
 .card{background:#f2f2f2;width:100%;max-width:480px;border-radius:16px;padding:50px 36px;text-align:center}
@@ -19,13 +16,7 @@ header p{font-size:13px;opacity:.9;margin-top:4px}
 .eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:22px;cursor:pointer}
 .loginbtn{width:100%;margin-top:16px;padding:18px;border:0;border-radius:12px;background:#0f4a44;color:#fff;font-weight:800;font-size:20px;cursor:pointer}
 .err{color:#d00;font-size:14px;margin-top:10px;min-height:18px}
-.section{padding:12px}
-.section h2{background:#0b3d91;color:#fff;padding:12px;border-radius:10px 10px 0 0;font-size:18px}
-iframe{width:100%;border:0;background:#fff;border-radius:0 0 12px 12px;display:block}
-#frameXray{height:2000px}
-#frameTbcp{height:1600px}
-.openbtn{display:block;text-align:center;background:#0f4a44;color:#fff;padding:16px;border-radius:10px;font-weight:800;text-decoration:none;margin:0 0 10px 0;font-size:18px}
-.note{background:#fff3cd;padding:12px;text-align:center;font-size:14px;border-radius:0 0 12px 12px}
+iframe{width:100%;height:3000px;border:0;background:#fff;display:block}
 </style>
 </head>
 <body>
@@ -40,51 +31,27 @@ iframe{width:100%;border:0;background:#fff;border-radius:0 0 12px 12px;display:b
 <button type="button" class="loginbtn" onclick="doLogin()">LOGIN</button>
 </div>
 </div>
-
 <div id="mainBox" class="hide">
-<header>
-<h1>RADIOLOGY WORKLOAD REPORT</h1>
-<p>RADIOLOGY UNIT | PAKAN HEALTH CLINIC</p>
-</header>
-
-<div class="section">
-<h2>📷 XRAY - ASAL, TAK DIUSIK</h2>
 <iframe id="frameXray" src="xray.html"></iframe>
 </div>
-
-<div class="section">
-<h2>🫁 TBCP - ASAL, TAK DIUSIK - BAWAH SEKALI XRAY</h2>
-<a class="openbtn" href="https://script.google.com/macros/s/AKfycbzKU4klgOs6nWuRh9TyXnRiiRBNOjQzGL_sawvHnb7tV7siZR6Uh4wERsKK2_nlqxkx6w/exec" target="_blank">➜ KLIK SINI KALAU TBCP BAWAH TAK KELUAR</a>
-<iframe id="frameTbcp" src="https://script.google.com/macros/s/AKfycbzKU4klgOs6nWuRh9TyXnRiiRBNOjQzGL_sawvHnb7tV7siZR6Uh4wERsKK2_nlqxkx6w/exec"></iframe>
-<div class="note">Kalau bawah ni kosong, tekan butang hijau atas tu.</div>
-</div>
-</div>
-
 <script>
-function togglePw(){
-var e=document.getElementById('pw');
-e.type = e.type==='password' ? 'text' : 'password';
-}
+function togglePw(){var e=document.getElementById('pw');e.type=e.type==='password'?'text':'password';}
 function doLogin(){
 var v=document.getElementById('pw').value.trim();
 if(v.toLowerCase()==='pakan2026'){
 document.getElementById('loginBox').style.display='none';
 document.getElementById('mainBox').classList.remove('hide');
 }else{
-document.getElementById('err').textContent='Password salah. Yang awak taip: ' + v;
+document.getElementById('err').textContent='Password salah. Yang awak taip: '+v;
 document.getElementById('pw').value='';
 }
 }
-document.getElementById('pw').addEventListener('keydown', function(e){
-if(e.key==='Enter'){ doLogin(); }
-});
-document.getElementById('frameXray').addEventListener('load', function(){
+document.getElementById('pw').addEventListener('keydown',function(e){if(e.key==='Enter'){doLogin();}});
+document.getElementById('frameXray').addEventListener('load',function(){
 try{
-var doc=this.contentDocument || this.contentWindow.document;
-var lb=doc.getElementById('loginBox');
-if(lb){ lb.style.display='none'; }
-var mb=doc.getElementById('mainBox');
-if(mb){ mb.classList.remove('hide'); mb.style.display='block'; }
+var doc=this.contentDocument||this.contentWindow.document;
+var lb=doc.getElementById('loginBox'); if(lb){lb.style.display='none';}
+var mb=doc.getElementById('mainBox'); if(mb){mb.classList.remove('hide');mb.style.display='block';}
 }catch(e){}
 });
 </script>
