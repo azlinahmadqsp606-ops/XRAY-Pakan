@@ -6,18 +6,17 @@
 .tabs{display:flex;flex-wrap:wrap;gap:5px;padding:10px;justify-content:center;background:#fff}.tabs button{border:1px solid #0f766e;background:#fff;color:#0f766e;padding:7px 11px;border-radius:999px;cursor:pointer;font-weight:bold;font-size:13px}.tabs button.active{background:#0f766e;color:#fff}
 .controls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;align-items:flex-end;background:#fff}.controls select,.controls input,.controls button{padding:7px;border:1px solid #cbd5e1;border-radius:8px}.controls button{background:#1e3a8a;color:#fff;font-weight:bold;cursor:pointer}.btn-green{background:#15803d!important}.btn-orange{background:#ea580c!important}
 .wrap{max-width:1300px;margin:0 auto;padding:0 10px 20px}.card{background:#fff;border-radius:10px;padding:10px;margin-top:10px;overflow:auto}
-table{width:100%;border-collapse:collapse;font-size:12px;min-width:900px}th,td{border:1px solid #e2e8f0;padding:4px 5px}th{background:#0f766e;color:#fff;text-align:center}td.mod{background:#e0f2fe;font-weight:bold;width:140px}td.region{text-align:left;padding-left:10px;white-space:nowrap}td.num{text-align:center}td.total{font-weight:bold}
-td.sub-general{background:#93c5fd!important;font-weight:bold}td.sub-hard{background:#86efac!important;font-weight:bold}td.sub-tbcp{background:#fde68a!important;font-weight:bold;color:#92400e}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:900px}th,td{border:1px solid #e2e8f0;padding:4px 5px;vertical-align:middle}th{background:#0f766e;color:#fff;text-align:center}td.mod{background:#e0f2fe;font-weight:bold;width:140px;text-align:left;padding-left:10px}td.region{text-align:left;padding-left:10px;white-space:nowrap}td.num{text-align:center}td.total{font-weight:bold}
+td.sub-general{background:#93c5fd!important;font-weight:bold;color:#1e3a8a}td.sub-hard{background:#86efac!important;font-weight:bold;color:#14532d}td.sub-tbcp{background:#fde68a!important;font-weight:bold;color:#92400e}
 .section{background:#1e3a8a;color:#fff;font-weight:bold;text-align:left;padding:5px}.section-tbcp{background:#92400e;color:#fff;font-weight:bold;text-align:left;padding:5px}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}.kpi div{background:#fff;padding:10px;border-radius:10px;text-align:center}.kpi b{font-size:20px;color:#0f766e;display:block}
 input.jumlah{width:52px;padding:4px;text-align:center;border:2px solid #0f766e;border-radius:6px;font-weight:bold}
 .locked-badge{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:bold}
 </style></head><body>
 <header><h1>XRAY KK Pakan</h1><p style="margin:4px 0 0;font-size:13px">PAKAN HEALTH CLINIC | SARAWAK</p><div class="live" id="liveClock">Loading time...</div></header>
-<div class="tabs"><button class="active" onclick="showTab('daily',this)">DAILY - DATA ENTRY</button><button onclick="showTab('monthly',this)">MONTHLY</button><button onclick="showTab('yearly',this)">YEARLY</button></div>
+<div class="tabs"><button class="active" onclick="showTab('daily',this)">DAILY - DATA ENTRY</button><button onclick="showTab('monthly',this)">MONTHLY</button><button onclick="showTab('quarterly',this)">QUARTERLY</button><button onclick="showTab('6months',this)">6 MONTHS</button><button onclick="showTab('yearly',this)">YEARLY</button></div>
 <div class="wrap"><div class="controls"><label>Category:<br><select id="modSel" onchange="onModChange()"><option value="ALL">ALL (3 CATEGORIES)</option><option value="GENERAL RADIOGRAPHY">GENERAL RADIOGRAPHY</option><option value="HARD COPY / SOFT COPY / DIGITIZATION">HARD COPY / SOFT COPY / DIGITIZATION</option><option value="TBCP CASES">TBCP CASES</option></select></label><label>Sub Category:<br><select id="regionSel" onchange="render()"><option value="ALL">ALL SUB CATEGORIES</option></select></label><label>Year:<br><select id="yearSel" onchange="render()"></select></label><label>Month:<br><select id="monthSel" onchange="render()"></select></label><button onclick="refreshThisMonth()">REFRESH THIS MONTH</button><button class="btn-green" onclick="exportCSV()">EXTRACT DATA</button><button class="btn-orange" onclick="window.print()">PRINT</button></div><div id="kpi" class="kpi"></div><div id="content"></div><p style="font-size:12px;text-align:center" id="saveStatus"></p></div>
 <script>
-// CLOCK - RUN FIRST, ALWAYS
 function tick(){try{var n=new Date();var days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];var months=["January","February","March","April","May","June","July","August","September","October","November","December"];var hh=n.getHours(),mm=String(n.getMinutes()).padStart(2,'0'),ss=String(n.getSeconds()).padStart(2,'0');var ap=hh>=12?"PM":"AM";var h12=hh%12||12;var el=document.getElementById('liveClock');if(el) el.innerText=days[n.getDay()]+", "+n.getDate()+" "+months[n.getMonth()]+" "+n.getFullYear()+" | "+h12+":"+mm+":"+ss+" "+ap;}catch(e){}}
 setInterval(tick,1000);tick();
 var SCRIPT_URL="https://script.google.com/macros/s/AKfycbxKV0axeuPKcPqa4SH-CYdlrcRNur0MXSKOatQjc0pH11X4eovexNipHnEejpG_hKAB/exec";
@@ -26,95 +25,89 @@ var MONTH_NAMES={JAN:"January",FEB:"February",MAR:"March",APR:"April",MAY:"May",
 var FIXED={"GENERAL RADIOGRAPHY":["Abdomen & KUB","Chest","Extremities","Pelvis","Skeletal Survey","Spines","Skull & Facial Bones","Others","EXTERNAL CASES"],"HARD COPY / SOFT COPY / DIGITIZATION":["Digitization","Hard Copy","Soft Copy"],"TBCP CASES":["HRG/SCREENING","DM","FOLLOW-UP","Contact"]};
 var TBCP_LABELS={"HRG/SCREENING":"Health Screening","DM":"DM","FOLLOW-UP":"Follow-Up","Contact":"Contact"};
 var TBCP_NOS={"HRG/SCREENING":"14","DM":"15","FOLLOW-UP":"16","Contact":"17"};
-var DATA={data:[],harian:[]};var TAB="daily";var IS_EDITING=false;
+var DATA={data:[],[STRIPPED] TAB="daily";var IS_EDITING=false;
 function fmt(n){return Number(n||0).toLocaleString('en-US');}
 function isGeneral(m){return String(m||"").toUpperCase().indexOf("GENERAL")>-1;}
 function isHard(m){return String(m||"").toUpperCase().indexOf("HARD")>-1||String(m||"").toUpperCase().indexOf("DIGITIZATION")>-1;}
 function isTbcp(m){return String(m||"").toUpperCase().indexOf("TBCP")>-1;}
-function getYear(){var e=document.getElementById('yearSel');return parseInt(e.value||"2026");}
-function getMonthIdx(){var e=document.getElementById('monthSel');return MONTHS.indexOf(e.value||"DEC");}
-function initSelectors(){var ys=document.getElementById('yearSel');if(ys && !ys.innerHTML){var h="";for(var y=2026;y<=2035;y++){h+="<option "+(y===2026?"selected":"")+">"+y+"</option>";}ys.innerHTML=h;}var ms=document.getElementById('monthSel');if(ms && !ms.innerHTML){ms.innerHTML=MONTHS.map(function(b){return "<option "+(b==="DEC"?"selected":"")+">"+b+"</option>";}).join("");}}
+function getYear(){return parseInt(document.getElementById('yearSel').value||"2026");}
+function getMonthIdx(){return MONTHS.indexOf(document.getElementById('monthSel').value||"DEC");}
+function initSelectors(){var ys=document.getElementById('yearSel');if(ys&&!ys.innerHTML){var h="";for(var y=2026;y<=2035;y++)h+="<option "+(y===2026?"selected":"")+">"+y+"</option>";ys.innerHTML=h;}var ms=document.getElementById('monthSel');if(ms&&!ms.innerHTML){ms.innerHTML=MONTHS.map(function(b){return "<option "+(b==="DEC"?"selected":"")+">"+b+"</option>";}).join("");}}
 function showTab(t,b){TAB=t;var btns=document.querySelectorAll('.tabs button');for(var i=0;i<btns.length;i++)btns[i].classList.remove('active');b.classList.add('active');render();}
-function onModChange(){var mod=document.getElementById('modSel').value;var regions=[];if(mod==="ALL"){regions=FIXED["GENERAL RADIOGRAPHY"].concat(FIXED["HARD COPY / SOFT COPY / DIGITIZATION"],FIXED["TBCP CASES"]);}else if(mod.indexOf("GENERAL")>-1){regions=FIXED["GENERAL RADIOGRAPHY"];}else if(mod.indexOf("HARD")>-1){regions=FIXED["HARD COPY / SOFT COPY / DIGITIZATION"];}else{regions=FIXED["TBCP CASES"];}var rs=document.getElementById('regionSel');rs.innerHTML='<option value="ALL">ALL SUB CATEGORIES ('+regions.length+')</option>'+regions.map(function(r){return "<option>"+r+"</option>";}).join("");render();}
+function onModChange(){var mod=document.getElementById('modSel').value;var regions=[];if(mod==="ALL")regions=FIXED["GENERAL RADIOGRAPHY"].concat(FIXED["HARD COPY / SOFT COPY / DIGITIZATION"],FIXED["TBCP CASES"]);else if(mod.indexOf("GENERAL")>-1)regions=FIXED["GENERAL RADIOGRAPHY"];else if(mod.indexOf("HARD")>-1)regions=FIXED["HARD COPY / SOFT COPY / DIGITIZATION"];else regions=FIXED["TBCP CASES"];document.getElementById('regionSel').innerHTML='<option value="ALL">ALL SUB CATEGORIES ('+regions.length+')</option>'+regions.map(function(r){return "<option>"+r+"</option>";}).join("");render();}
 function dailyMap(){var m={};(DATA.harian||[]).forEach(function(h){var k=h.modality+"|"+h.region+"|"+h.tarikh;m[k]=(m[k]||0)+Number(h.jumlah||0);});return m;}
-function tbcpMatch(a,b){a=String(a||"").toUpperCase().replace(/[^A-Z0-9]/g,"");b=String(b||"").toUpperCase().replace(/[^A-Z0-9]/g,"");return a===b;}
-function tbcpValue(map,region,tarikh){var keys=Object.keys(map);for(var i=0;i<keys.length;i++){var p=keys[i].split("|");if(isTbcp(p[0]) && tbcpMatch(p[1],region) && p[2]===tarikh) return map[keys[i]];}return 0;}
-function allDates(y,m){var last=new Date(y,m+1,0).getDate();var out=[];for(var d=1;d<=last;d++){out.push(y+"-"+String(m+1).padStart(2,'0')+"-"+String(d).padStart(2,'0'));}return out;}
+function tbcpMatch(a,b){return String(a||"").toUpperCase().replace(/[^A-Z0-9]/g,"")===String(b||"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
+function tbcpValue(map,region,tarikh){var ks=Object.keys(map);for(var i=0;i<ks.length;i++){var p=ks[i].split("|");if(isTbcp(p[0])&&tbcpMatch(p[1],region)&&p[2]===tarikh)return map[ks[i]];}return 0;}
+function allDates(y,m){var last=new Date(y,m+1,0).getDate();var out=[];for(var d=1;d<=last;d++)out.push(y+"-"+String(m+1).padStart(2,'0')+"-"+String(d).padStart(2,'0'));return out;}
+function monthVal(r,y,mi,map){var prefix=y+"-"+String(mi+1).padStart(2,'0');var s=0;(DATA.harian||[]).forEach(function(h){var same=isTbcp(r.modality)?(isTbcp(h.modality)&&tbcpMatch(h.region,r.region)):((h.modality===r.modality)&&(h.region===r.region));if(same&&String(h.tarikh).startsWith(prefix))s+=Number(h.jumlah||0);});return s;}
 function render(){
-initSelectors();
-var y=getYear(),m=getMonthIdx();var dates=allDates(y,m);var map=dailyMap();
+initSelectors();var y=getYear(),m=getMonthIdx();
 var mod=document.getElementById('modSel').value;var reg=document.getElementById('regionSel').value;
 var entry=[];function build(mm,list,sec){list.forEach(function(r){entry.push({modality:mm,region:r,section:sec});});}
-if(mod==="ALL"||mod.indexOf("GENERAL")>-1) build("GENERAL RADIOGRAPHY",FIXED["GENERAL RADIOGRAPHY"],"CORE RADIOLOGY EXAMINATIONS");
-if(mod==="ALL"||mod.indexOf("HARD")>-1) build("HARD COPY / SOFT COPY / DIGITIZATION",FIXED["HARD COPY / SOFT COPY / DIGITIZATION"],"ESSENTIAL RADIOLOGY SERVICES");
-if(mod==="ALL"||mod.indexOf("TBCP")>-1) build("TBCP CASES",FIXED["TBCP CASES"],"TBCP CASES");
-if(reg!=="ALL") entry=entry.filter(function(x){return x.region===reg;});
+if(mod==="ALL"||mod.indexOf("GENERAL")>-1)build("GENERAL RADIOGRAPHY",FIXED["GENERAL RADIOGRAPHY"],"CORE RADIOLOGY EXAMINATIONS");
+if(mod==="ALL"||mod.indexOf("HARD")>-1)build("HARD COPY / SOFT COPY / DIGITIZATION",FIXED["HARD COPY / SOFT COPY / DIGITIZATION"],"ESSENTIAL RADIOLOGY SERVICES");
+if(mod==="ALL"||mod.indexOf("TBCP")>-1)build("TBCP CASES",FIXED["TBCP CASES"],"TBCP CASES");
+if(reg!=="ALL")entry=entry.filter(function(x){return x.region===reg;});
 var html="",kpi="";
-if(TAB==="daily"){
-var totalMonth=0;dates.forEach(function(d){entry.forEach(function(r){totalMonth+=isTbcp(r.modality)?tbcpValue(map,r.region,d):(map[r.modality+"|"+r.region+"|"+d]||0);});});
-kpi='<div><b>'+fmt(totalMonth)+'</b><span>DAILY TOTAL<br>'+MONTH_NAMES[MONTHS[m]]+' '+y+'</span></div>';
-var editBtn=IS_EDITING?'<button class="btn-green" onclick="toggleEdit()" style="padding:10px 20px;border:none;border-radius:8px;font-weight:bold;cursor:pointer">DONE / LOCK</button> <button class="btn-green" onclick="syncMonth()" style="padding:10px 20px;border:none;border-radius:8px;font-weight:bold;cursor:pointer">SAVE MONTH</button>':'<button onclick="toggleEdit()" style="padding:10px 20px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;background:#f59e0b">EDIT</button>';
-html+='<div class="card"><h3>DAILY - DATA ENTRY - '+MONTH_NAMES[MONTHS[m]]+' '+y+'</h3><p style="text-align:center">'+editBtn+'</p><table><thead><tr><th>MODALITIES</th><th>REGIONS</th>'+dates.map(function(d){return "<th>"+parseInt(d.slice(8,10))+"</th>";}).join("")+'<th>TOTAL</th></tr></thead><tbody>';
-var mods=[];entry.forEach(function(r){if(mods.indexOf(r.modality)===-1) mods.push(r.modality);});
+// BUILD COLUMN VALUES PER MODE
+var cols=[],colLabels=[];
+if(TAB==="daily"){var dates=allDates(y,m);cols=dates;colLabels=dates.map(function(d){return String(parseInt(d.slice(8,10)));});}
+else if(TAB==="monthly"){cols=MONTHS;colLabels=MONTHS;}
+else if(TAB==="quarterly"){cols=[["JAN","FEB","MAR"],["APR","MAY","JUN"],["JUL","AUG","SEP"],["OCT","NOV","DEC"]];colLabels=["Q1 (JAN-MAR)","Q2 (APR-JUN)","Q3 (JUL-SEP)","Q4 (OCT-DEC)"];}
+else if(TAB==="6months"){cols=[["JAN","FEB","MAR","APR","MAY","JUN"],["JUL","AUG","SEP","OCT","NOV","DEC"]];colLabels=["JAN-JUN","JUL-DEC"];}
+else if(TAB==="yearly"){cols=[MONTHS];colLabels=[String(y)];}
+function valFor(r,col){
+var map=dailyMap();
+if(TAB==="daily")return isTbcp(r.modality)?tbcpValue(map,r.region,col):(map[r.modality+"|"+r.region+"|"+col]||0);
+if(TAB==="monthly")return monthVal(r,y,MONTHS.indexOf(col));
+if(TAB==="quarterly"||TAB==="6months"){var s=0;col.forEach(function(b){s+=monthVal(r,y,MONTHS.indexOf(b));});return s;}
+if(TAB==="yearly"){var s2=0;MONTHS.forEach(function(b){s2+=monthVal(r,y,MONTHS.indexOf(b));});return s2;}
+return 0;
+}
+function titleFor(){if(TAB==="daily")return "DAILY - DATA ENTRY - "+MONTH_NAMES[MONTHS[m]]+" "+y;if(TAB==="monthly")return "MONTHLY - "+y;if(TAB==="quarterly")return "QUARTERLY - "+y;if(TAB==="6months")return "6 MONTHS - "+y;return "YEARLY - "+y;}
+var lock=(TAB!=="daily")?' <span class="locked-badge">LOCKED - READ ONLY</span>':'';
+var editBtn="";
+if(TAB==="daily")editBtn=IS_EDITING?'<button class="btn-green" onclick="toggleEdit()" style="padding:10px 20px;border:none;border-radius:8px;font-weight:bold;cursor:pointer">DONE / LOCK</button> <button class="btn-green" onclick="syncMonth()" style="padding:10px 20px;border:none;border-radius:8px;font-weight:bold;cursor:pointer">SAVE MONTH</button>':'<button onclick="toggleEdit()" style="padding:10px 20px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;background:#f59e0b">EDIT</button>';
+html+='<div class="card"><h3>'+titleFor()+lock+'</h3><p style="text-align:center">'+editBtn+'</p><table><thead><tr><th>MODALITIES</th><th>REGIONS</th>'+colLabels.map(function(c){return "<th>"+c+"</th>";}).join("")+'<th>TOTAL</th></tr></thead><tbody>';
+var mods=[];entry.forEach(function(r){if(mods.indexOf(r.modality)===-1)mods.push(r.modality);});
 mods.forEach(function(modality){
-var gRows=entry.filter(function(r){return r.modality===modality;});if(!gRows.length) return;
-html+='<tr><td colspan="'+(2+dates.length+1)+'" class="'+(isTbcp(modality)?'section-tbcp':'section')+'">'+(isTbcp(modality)?'TBCP CASES':gRows[0].section)+'</td></tr>';
-if(isTbcp(modality)){
-var xVals=dates.map(function(d){var s=0;(DATA.harian||[]).forEach(function(h){if((isGeneral(h.modality)||isHard(h.modality)) && h.tarikh===d) s+=Number(h.jumlah||0);});return s;});
-html+='<tr><td class="mod" rowspan="6">TBCP<br>CASES</td><td class="region">13. XRAY</td>'+xVals.map(function(v){return '<td class="num">'+fmt(v)+'</td>';}).join('')+'<td class="num total">'+fmt(xVals.reduce(function(a,b){return a+b;},0))+'</td></tr>';
+var gRows=entry.filter(function(r){return r.modality===modality;});if(!gRows.length)return;
+var isT=isTbcp(modality);
+html+='<tr><td colspan="'+(2+colLabels.length+1)+'" class="'+(isT?'section-tbcp':'section')+'">'+(isT?'TBCP CASES':gRows[0].section)+'</td></tr>';
+gRows.forEach(function(r,idx){
+var vals=cols.map(function(c){return valFor(r,c);});var rowTotal=vals.reduce(function(a,b){return a+b;},0);
+var cells="";
+if(TAB==="daily"&&IS_EDITING){cells=cols.map(function(c,ci){return '<td class="num"><input class="jumlah" type="number" value="'+vals[ci]+'" data-mod="'+r.modality+'" data-region="'+r.region+'" data-tarikh="'+c+'" oninput="onInput(this)"></td>';}).join("");}
+else{cells=vals.map(function(v){return '<td class="num">'+fmt(v)+'</td>';}).join("");}
+var label=isT?TBCP_NOS[r.region]+". "+TBCP_LABELS[r.region]:r.region;
+var modTd="";
+// MERGE - ONLY FIRST ROW HAS MODALITIES CELL, WITH ROWSPAN
+if(idx===0){
+var short=isGeneral(modality)?'GENERAL<br>RADIOGRAPHY':isHard(modality)?'HARD COPY / SOFT<br>COPY / DIGITIZATION':'TBCP<br>CASES';
+modTd='<td class="mod" rowspan="'+gRows.length+'">'+short+'</td>';
 }
-gRows.forEach(function(r){
-var rowTotal=0;var cells=dates.map(function(d){var v=isTbcp(r.modality)?tbcpValue(map,r.region,d):(map[r.modality+"|"+r.region+"|"+d]||0);rowTotal+=v;if(IS_EDITING){return '<td class="num"><input class="jumlah" type="number" value="'+v+'" data-mod="'+r.modality+'" data-region="'+r.region+'" data-tarikh="'+d+'" oninput="onInput(this)"></td>';}else{return '<td class="num">'+fmt(v)+'</td>';}}).join('');
-var label=isTbcp(r.modality)?TBCP_NOS[r.region]+". "+TBCP_LABELS[r.region]:r.region;
-var modTd=isTbcp(r.modality)?"":'<td class="mod" rowspan="'+gRows.length+'">'+(isGeneral(r.modality)?'GENERAL<br>RADIOGRAPHY':'HARD / SOFT<br>COPY')+'</td>';
-if(isTbcp(r.modality)) html+='<tr><td class="region">'+label+'</td>'+cells+'<td class="num total">'+fmt(rowTotal)+'</td></tr>';
-else if(gRows.indexOf(r)===0) html+='<tr>'+modTd+'<td class="region">'+label+'</td>'+cells+'<td class="num total">'+fmt(rowTotal)+'</td></tr>';
-else html+='<tr><td class="region">'+label+'</td>'+cells+'<td class="num total">'+fmt(rowTotal)+'</td></tr>';
+html+='<tr>'+modTd+'<td class="region">'+label+'</td>'+cells+'<td class="num total">'+fmt(rowTotal)+'</td></tr>';
 });
-if(isTbcp(modality)){
-var colVals=dates.map(function(d){var s=0;FIXED["TBCP CASES"].forEach(function(rr){s+=tbcpValue(map,rr,d);});return s;});
-html+='<tr><td class="sub-tbcp"></td><td class="sub-tbcp">18. Subtotal (14 - 17)</td>'+colVals.map(function(v){return '<td class="sub-tbcp num">'+fmt(v)+'</td>';}).join('')+'<td class="sub-tbcp num total">'+fmt(colVals.reduce(function(a,b){return a+b;},0))+'</td></tr>';
+// SUBTOTAL - GENERAL BELOW EXTERNAL CASES, HARD BELOW SOFT COPY, TBCP 18 = 14-17
+if(isT){
+var colVals=cols.map(function(c){var s=0;gRows.forEach(function(r){s+=valFor(r,c);});return s;});
+var gt=colVals.reduce(function(a,b){return a+b;},0);
+html+='<tr><td class="sub-tbcp"></td><td class="sub-tbcp">18. Subtotal (14 - 17)</td>'+colVals.map(function(v){return '<td class="sub-tbcp num">'+fmt(v)+'</td>';}).join('')+'<td class="sub-tbcp num total">'+fmt(gt)+'</td></tr>';
 }else{
-var colVals2=dates.map(function(d){var s=0;gRows.forEach(function(r){s+=(map[r.modality+"|"+r.region+"|"+d]||0);});return s;});
+var colVals2=cols.map(function(c){var s=0;gRows.forEach(function(r){s+=valFor(r,c);});return s;});
+var gt2=colVals2.reduce(function(a,b){return a+b;},0);
 var cls=isGeneral(modality)?'sub-general':'sub-hard';
-html+='<tr><td class="'+cls+'"></td><td class="'+cls+'">Subtotal</td>'+colVals2.map(function(v){return '<td class="'+cls+' num">'+fmt(v)+'</td>';}).join('')+'<td class="'+cls+' num total">'+fmt(colVals2.reduce(function(a,b){return a+b;},0))+'</td></tr>';
+html+='<tr><td class="'+cls+'"></td><td class="'+cls+'">Subtotal</td>'+colVals2.map(function(v){return '<td class="'+cls+' num">'+fmt(v)+'</td>';}).join('')+'<td class="'+cls+' num total">'+fmt(gt2)+'</td></tr>';
 }
 });
 html+='</tbody></table></div>';
-}
-if(TAB==="monthly"){
-html+='<div class="card"><h3>MONTHLY - '+y+' <span class="locked-badge">LOCKED - READ ONLY</span></h3><table><thead><tr><th>MODALITIES</th><th>REGIONS</th>'+MONTHS.map(function(b){return "<th>"+b+"</th>";}).join("")+'<th>TOTAL</th></tr></thead><tbody>';
-var mods2=[];entry.forEach(function(r){if(mods2.indexOf(r.modality)===-1) mods2.push(r.modality);});
-mods2.forEach(function(modality){
-var gRows=entry.filter(function(r){return r.modality===modality;});if(!gRows.length) return;
-html+='<tr><td colspan="'+(2+12+1)+'" class="'+(isTbcp(modality)?'section-tbcp':'section')+'">'+(isTbcp(modality)?'TBCP CASES':gRows[0].section)+'</td></tr>';
-if(isTbcp(modality)){
-var xVals2=MONTHS.map(function(b,idx){var prefix=y+"-"+String(idx+1).padStart(2,'0');var s=0;(DATA.harian||[]).forEach(function(h){if((isGeneral(h.modality)||isHard(h.modality)) && String(h.tarikh).startsWith(prefix)) s+=Number(h.jumlah||0);});return s;});
-html+='<tr><td class="mod" rowspan="6">TBCP<br>CASES</td><td class="region">13. XRAY</td>'+xVals2.map(function(v){return '<td class="num">'+fmt(v)+'</td>';}).join('')+'<td class="num total">'+fmt(xVals2.reduce(function(a,b){return a+b;},0))+'</td></tr>';
-}
-gRows.forEach(function(r){
-var vals=MONTHS.map(function(b,idx){var prefix=y+"-"+String(idx+1).padStart(2,'0');var s=0;(DATA.harian||[]).forEach(function(h){var same=isTbcp(r.modality)?(isTbcp(h.modality)&&tbcpMatch(h.region,r.region)):((h.modality===r.modality)&&(h.region===r.region));if(same && String(h.tarikh).startsWith(prefix)) s+=Number(h.jumlah||0);});return s;});
-var label=isTbcp(r.modality)?TBCP_NOS[r.region]+". "+TBCP_LABELS[r.region]:r.region;
-html+='<tr>'+(isTbcp(r.modality)?"":'<td class="mod">'+r.modality+'</td>')+'<td class="region">'+label+'</td>'+vals.map(function(v){return '<td class="num">'+fmt(v)+'</td>';}).join('')+'<td class="num total">'+fmt(vals.reduce(function(a,b){return a+b;},0))+'</td></tr>';
-});
-if(isTbcp(modality)){
-var colVals=MONTHS.map(function(b,idx){var prefix=y+"-"+String(idx+1).padStart(2,'0');var s=0;(DATA.harian||[]).forEach(function(h){if(isTbcp(h.modality) && String(h.tarikh).startsWith(prefix)) s+=Number(h.jumlah||0);});return s;});
-html+='<tr><td class="sub-tbcp"></td><td class="sub-tbcp">18. Subtotal (14 - 17)</td>'+colVals.map(function(v){return '<td class="sub-tbcp num">'+fmt(v)+'</td>';}).join('')+'<td class="sub-tbcp num total">'+fmt(colVals.reduce(function(a,b){return a+b;},0))+'</td></tr>';
-}
-});
-html+='</tbody></table></div>';
-}
-if(TAB==="yearly"){
-var yTotal=0;(DATA.harian||[]).forEach(function(h){if(String(h.tarikh).startsWith(String(y))) yTotal+=Number(h.jumlah||0);});
-kpi='<div><b>'+fmt(yTotal)+'</b><span>YEARLY TOTAL<br>'+y+'</span></div>';
-html+='<div class="card"><h3>YEARLY - '+y+'</h3><p>Total for '+y+' = <b>'+fmt(yTotal)+'</b> (All Categories including TBCP CASES)</p></div>';
-}
+if(TAB==="daily"){var tm=0;entry.forEach(function(r){cols.forEach(function(c){tm+=valFor(r,c);});});kpi='<div><b>'+fmt(tm)+'</b><span>DAILY TOTAL<br>'+MONTH_NAMES[MONTHS[m]]+' '+y+'</span></div>';}
 document.getElementById('kpi').innerHTML=kpi;document.getElementById('content').innerHTML=html;
 }
 function toggleEdit(){IS_EDITING=!IS_EDITING;render();}
-function onInput(inp){var v=parseInt(inp.value||"0")||0;var found=(DATA.harian||[]).find(function(h){return h.modality===inp.dataset.mod && tbcpMatch(h.region,inp.dataset.region) && h.tarikh===inp.dataset.tarikh;});if(found) found.jumlah=v;else DATA.harian.push({tarikh:inp.dataset.tarikh,modality:inp.dataset.mod,region:inp.dataset.region,jumlah:v});DATA.harian=DATA.harian.filter(function(h){return Number(h.jumlah)!==0;});try{localStorage.setItem("XRAY_PAKAN_V2",JSON.stringify(DATA));}catch(e){}document.getElementById('saveStatus').innerText="Saving...";setTimeout(syncMonth,800);}
+function onInput(inp){var v=parseInt(inp.value||"0")||0;var found=(DATA.harian||[]).find(function(h){return h.modality===inp.dataset.mod&&tbcpMatch(h.region,inp.dataset.region)&&h.tarikh===inp.dataset.tarikh;});if(found)found.jumlah=v;else DATA.harian.push({tarikh:inp.dataset.tarikh,modality:inp.dataset.mod,region:inp.dataset.region,jumlah:v});DATA.harian=DATA.harian.filter(function(h){return Number(h.jumlah)!==0;});try{localStorage.setItem("XRAY_PAKAN_V2",JSON.stringify(DATA));}catch(e){}document.getElementById('saveStatus').innerText="Saving...";setTimeout(syncMonth,800);}
 async function syncMonth(){try{var y=getYear(),m=getMonthIdx();var ym=y+"-"+String(m+1).padStart(2,'0');var dates=allDates(y,m);var map=dailyMap();var rows=[];["GENERAL RADIOGRAPHY","HARD COPY / SOFT COPY / DIGITIZATION","TBCP CASES"].forEach(function(mod){FIXED[mod].forEach(function(r){var vals=dates.map(function(d){return isTbcp(mod)?tbcpValue(map,r,d):(map[mod+"|"+r+"|"+d]||0);});rows.push({modality:mod,region:r,values:vals});});});if(!navigator.onLine){document.getElementById('saveStatus').innerText="Offline - Saved on this device.";return;}await fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify({action:"save_month",ym:ym,rows:rows})});document.getElementById('saveStatus').innerText="Saved - Daily to Yearly tallied";}catch(e){document.getElementById('saveStatus').innerText="Saved on this device - Will sync when online";}}
-async function loadData(){initSelectors();onModChange();try{var c=localStorage.getItem("XRAY_PAKAN_V2");if(c){DATA=JSON.parse(c);render();}}catch(e){}if(!navigator.onLine){document.getElementById('saveStatus').innerText="Offline - Showing data saved on this device.";return;}try{var r=await fetch(SCRIPT_URL);var fresh=await r.json();if(fresh && fresh.harian){DATA=fresh;try{localStorage.setItem("XRAY_PAKAN_V2",JSON.stringify(DATA));}catch(e){}render();document.getElementById('saveStatus').innerText="Loaded from sheet";}}catch(e){document.getElementById('saveStatus').innerText="Could not load sheet - Showing saved data. Check Apps Script deployment.";}}
+async function loadData(){initSelectors();onModChange();try{var c=localStorage.getItem("XRAY_PAKAN_V2");if(c){DATA=JSON.parse(c);render();}}catch(e){}if(!navigator.onLine){document.getElementById('saveStatus').innerText="Offline - Showing data saved on this device.";return;}try{var r=await fetch(SCRIPT_URL);var fresh=await r.json();if(fresh&&fresh.harian){DATA=fresh;try{localStorage.setItem("XRAY_PAKAN_V2",JSON.stringify(DATA));}catch(e){}render();document.getElementById('saveStatus').innerText="Loaded from sheet";}}catch(e){document.getElementById('saveStatus').innerText="Could not load sheet - Showing saved data.";}}
 async function refreshThisMonth(){await loadData();}
 function exportCSV(){var csv="MODALITIES,REGIONS,TOTAL\n";(DATA.harian||[]).forEach(function(h){csv+=h.modality+","+h.region+","+h.tarikh+","+h.jumlah+"\n";});var blob=new Blob(["\uFEFF"+csv],{type:"text/csv"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="XRAY-KK-Pakan.csv";a.click();}
 loadData();
