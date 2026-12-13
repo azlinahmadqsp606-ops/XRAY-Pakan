@@ -39,8 +39,15 @@ function togglePw(){var e=document.getElementById('pw');e.type=e.type==='passwor
 function doLogin(){
 var v=document.getElementById('pw').value.trim();
 if(v.toLowerCase()==='pakan2026'){
+sessionStorage.setItem('xray_login','ok');
 document.getElementById('loginBox').style.display='none';
 document.getElementById('mainBox').classList.remove('hide');
+// FIX: Tell xray.html to load data now
+var f=document.getElementById('frameXray');
+try{
+if(f.contentWindow && f.contentWindow.loadData){ f.contentWindow.loadData(false); }
+else{ f.src='xray.html'; }
+}catch(e){ f.src='xray.html'; }
 }else{
 document.getElementById('err').textContent='Incorrect password. You entered: '+v;
 document.getElementById('pw').value='';
@@ -51,7 +58,7 @@ document.getElementById('frameXray').addEventListener('load',function(){
 try{
 var doc=this.contentDocument||this.contentWindow.document;
 var lb=doc.getElementById('loginBox'); if(lb){lb.style.display='none';}
-var mb=doc.getElementById('mainBox'); if(mb){mb.classList.remove('hide');mb.style.display='block';}
+if(sessionStorage.getItem('xray_login')==='ok' && this.contentWindow && this.contentWindow.loadData){ this.contentWindow.loadData(false); }
 }catch(e){}
 });
 </script>
