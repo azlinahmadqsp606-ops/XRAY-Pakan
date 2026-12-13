@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,7 +16,7 @@ body{font-family:Arial,sans-serif;background:#eef2f7}
 .eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:22px;cursor:pointer}
 .loginbtn{width:100%;margin-top:16px;padding:18px;border:0;border-radius:12px;background:#0f4a44;color:#fff;font-weight:800;font-size:20px;cursor:pointer}
 .err{color:#d00;font-size:14px;margin-top:10px;min-height:18px}
-iframe{width:100%;height:3000px;border:0;background:#fff;display:block}
+iframe{width:100%;height:6000px;border:0;background:#fff;display:block}
 </style>
 </head>
 <body>
@@ -42,7 +42,7 @@ if(v.toLowerCase()==='pakan2026'){
 document.getElementById('loginBox').style.display='none';
 document.getElementById('mainBox').classList.remove('hide');
 }else{
-document.getElementById('err').textContent='Password salah. Yang awak taip: '+v;
+document.getElementById('err').textContent='Incorrect password. You entered: '+v;
 document.getElementById('pw').value='';
 }
 }
