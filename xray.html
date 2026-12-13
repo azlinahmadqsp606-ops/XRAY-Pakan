@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XRAY KK Pakan</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f1f5f9}header{background:#0f766e;color:#fff;padding:12px;text-align:center}header h1{margin:0;font-size:20px}.live{background:#064e3b;color:#fff;display:inline-block;padding:5px 12px;border-radius:999px;font-weight:bold;margin-top:6px;font-size:13px}
+.tabs{display:flex;flex-wrap:wrap;gap:5px;padding:10px;justify-content:center;background:#fff;position:sticky;top:0;z-index:10}.tabs button{border:1px solid #0f766e;background:#fff;color:#0f766e;padding:7px 11px;border-radius:999px;cursor:pointer;font-weight:bold;font-size:13px}.tabs button.active{background:#0f766e;color:#fff}
+.controls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;align-items:flex-end;background:#fff}.controls select,.controls input,.controls button{padding:7px;border:1px solid #cbd5e1;border-radius:8px}.controls button{background:#1e3a8a;color:#fff;font-weight:bold;cursor:pointer}.controls label{font-weight:bold;font-size:12px}.btn-green{background:#15803d!important}.btn-orange{background:#ea580c!important}.btn-red{background:#dc2626!important}.btn-edit{background:#f59e0b!important;color:#000!important}
+.wrap{max-width:1300px;margin:0 auto;padding:0 10px 20px}.card{background:#fff;border-radius:10px;padding:10px;margin-top:10px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.2;min-width:900px}th,td{border:1px solid #e2e8f0;padding:4px 5px;vertical-align:middle}th{background:#0f766e;color:#fff;font-size:12px;text-align:center;min-width:44px}
+td.mod{background:#e0f2fe;font-weight:bold;vertical-align:middle;width:140px;max-width:140px;font-size:11px;line-height:1.3;text-align:left;padding-left:10px}
+td.region{text-align:left;padding-left:10px;white-space:nowrap;min-width:220px}td.num{text-align:center}td.total{font-weight:bold}
+td.sub-general{background:#93c5fd!important;font-weight:bold;color:#1e3a8a}
+td.sub-hard{background:#86efac!important;font-weight:bold;color:#14532d}
+.section{background:#1e3a8a;color:#fff;font-weight:bold;text-align:left;font-size:12px;padding:5px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}.kpi div{background:#fff;padding:10px;border-radius:10px;text-align:center}.kpi b{font-size:20px;color:#0f766e;display:block}
+input.jumlah{width:52px;padding:4px;text-align:center;border:2px solid #0f766e;border-radius:6px;font-weight:bold;font-size:12px}
+.locked-badge{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:bold;display:inline-block;margin-left:8px}
+.editable-badge{background:#dcfce7;color:#166534;border:1px solid #22c55e;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:bold;display:inline-block;margin-left:8px}
+.offline-badge{background:#fee2e2;color:#991b1b;border:1px solid #ef4444;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:bold;display:inline-block;margin-left:8px}
+.locked-table td{user-select:none}
+@media print{ @page{size:A4 landscape;margin:10mm} body{background:#fff}header{background:#fff!important;color:#000!important}header h1{color:#000}header p{color:#000}.live,.tabs,.controls,.kpi,.no-print{display:none!important} .wrap{max-width:none;padding:0}.card{padding:0;border:none;overflow:visible} table{min-width:0;width:100%;font-size:11px}th{background:#0f766e!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact} td{border:1px solid #000!important}th{border:1px solid #000!important} td.sub-general{background:#93c5fd!important;-webkit-print-color-adjust:exact;print-color-adjust:exact} td.sub-hard{background:#86efac!important;-webkit-print-color-adjust:exact;print-color-adjust:exact} thead{display:table-header-group} }
+</style></head><body>
+<div id="loginBox" style="position:fixed;inset:0;background:#0f766e;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;padding:25px;border-radius:12px;width:100%;max-width:320px;text-align:center">
+    <h2 style="margin:0;color:#0f766e">XRAY KK PAKAN</h2>
+    <p style="font-size:13px;color:#475569">Staff Only - Sila Login</p>
+    <input id="passInput" type="password" placeholder="Password" style="width:100%;padding:12px;border:2px solid #0f766e;border-radius:8px;font-size:16px;text-align:center">
+    <button onclick="doLogin()" style="width:100%;margin-top:10px;padding:12px;background:#0f766e;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:16px;cursor:pointer">LOGIN</button>
+    <p id="loginMsg" style="color:#dc2626;font-size:13px;font-weight:bold"></p>
+  </div>
+</div>
+<header><h1>XRAY KK Pakan</h1><p style="margin:4px 0 0;font-size:13px">PAKAN HEALTH CLINIC | SARAWAK</p><div class="live" id="liveClock"></div><div id="netStatus"></div></header>
+<div class="tabs"><button class="active" onclick="showTab('daily',this)">DAILY - DATA ENTRY</button><button onclick="showTab('monthly',this)">🔒 MONTHLY</button><button onclick="showTab('quarterly',this)">🔒 QUARTERLY</button><button onclick="showTab('6months',this)">🔒 6 MONTHS</button><button onclick="showTab('yearly',this)">🔒 YEARLY</button></div>
+<div class="wrap"><div class="controls"><label>Category:<br><select id="modSel" onchange="onModChange()"><option value="ALL">ALL (2 CATEGORIES)</option><option value="GENERAL RADIOGRAPHY">GENERAL RADIOGRAPHY</option><option value="HARD COPY / SOFT COPY / DIGITIZATION">HARD COPY / SOFT COPY / DIGITIZATION</option></select></label><label>Sub Category:<br><select id="regionSel" onchange="render()"><option value="ALL">ALL SUB CATEGORIES</option></select></label><label>Year:<br><select id="yearSel" onchange="onYearMonthChange()"></select></label><label>Month:<br><select id="monthSel" onchange="onYearMonthChange()"></select></label><button onclick="refreshThisMonth()" title="Load data from Google Sheet for this month only. Will NOT delete data.">🔄 REFRESH THIS MONTH</button><button class="btn-green" onclick="exportCSV()">EXTRACT DATA</button><button class="btn-orange" onclick="window.print()">PRINT</button></div><div id="kpi" class="kpi"></div><div id="content"></div><p style="font-size:12px;color:#475569;text-align:center" id="saveStatus"></p></div>
+<script>
+function tick(){const n=new Date();const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];const months=["January","February","March","April","May","June","July","August","September","October","November","December"];let hh=n.getHours(),mm=String(n.getMinutes()).padStart(2,'0'),ss=String(n.getSeconds()).padStart(2,'0');let ap=hh>=12?"PM":"AM";let h12=hh%12||12;document.getElementById('liveClock').innerText=days[n.getDay()]+", "+n.getDate()+" "+months[n.getMonth()]+" "+n.getFullYear()+" | "+h12+":"+mm+":"+ss+" "+ap;}
+setInterval(tick,1000);tick();
+function updateNet(){let el=document.getElementById('netStatus');if(!navigator.onLine){el.innerHTML='<span class="offline-badge">● OFFLINE - DATA SAVED ON THIS DEVICE, WILL SYNC WHEN ONLINE</span>';}else{el.innerHTML='';}}
+window.addEventListener('online',()=>{updateNet();document.getElementById('saveStatus').innerText="Back online - Syncing this month...";syncMonthToSheet();});
+window.addEventListener('offline',updateNet);updateNet();
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbxKV0axeuPKcPqa4SH-CYdlrcRNur0MXSKOatQjc0pH11X4eovexNipHnEejpG_hKAB/exec";
+const MONTHS=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];const MONTH_NAMES={JAN:"January",FEB:"February",MAR:"March",APR:"April",MAY:"May",JUN:"June",JUL:"July",AUG:"August",SEP:"September",OCT:"October",NOV:"November",DEC:"December"};
+const FIXED={"GENERAL RADIOGRAPHY":["Abdomen & KUB","Chest","Extremities","Pelvis","Skeletal Survey","Spines","Skull & Facial Bones","Others","EXTERNAL CASES"],"HARD COPY / SOFT COPY / DIGITIZATION":["Digitization","Hard Copy","Soft Copy"]};
+let DATA=null,TAB="daily",SAVE_TIMER=null,IS_EDITING=false;
+let IS_SAVING=false;
+const LS_KEY="XRAY_PAKAN_V2";
+function loadCache(){ try{ let c=localStorage.getItem(LS_KEY); if(c) return JSON.parse(c); }catch(e){} return null; }
+function saveCache(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(DATA)); }catch(e){} }
+function showTab(t,b){TAB=t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');render();}
+function toggleEdit(){IS_EDITING=!IS_EDITING;render();if(IS_EDITING){document.getElementById('saveStatus').innerText="Edit Mode ON - Enter data, then press DONE / LOCK.";}else{document.getElementById('saveStatus').innerText="Locked. Press EDIT to change data.";}}
+function fmt(n){return Number(n||0).toLocaleString('en-US');}
+function isGeneral(m){return String(m||"").toUpperCase().indexOf("GENERAL")>-1;}
+function isHard(m){return String(m||"").toUpperCase().indexOf("HARD")>-1||String(m||"").toUpperCase().indexOf("DIGITIZATION")>-1;}
+function modMatch(rm,sel){if(sel==="ALL") return true;if(sel.indexOf("GENERAL")>-1) return isGeneral(rm);if(sel.indexOf("HARD")>-1) return isHard(rm);return false;}
+function shortMod(m){if(isGeneral(m)) return "GENERAL<br>RADIOGRAPHY";if(isHard(m)) return "HARD / SOFT<br>COPY /<br>DIGITIZATION";return m;}
+function modCell(list,i){let m=list[i].modality;let count=0;for(let j=i;j<list.length;j++){if(list[j].modality!==m) break;count++;}let isFirst=(i===0||list[i-1].modality!==m);if(!isFirst) return "";return `<td class="mod" rowspan="${count}">${shortMod(m)}</td>`;}
+function regionLabel(no,region){if(!no) return region;return no+". "+region;}
+function cleanRows(rows){return (rows||[]).filter(x=>!x.isSubtotal);}
+function getDisplayYear(){return parseInt(document.getElementById('yearSel').value||"2026");}
+function getMonthIdx(){return MONTHS.indexOf(document.getElementById('monthSel').value||"DEC");}
+function subClass(mod){return isGeneral(mod)?"sub-general":isHard(mod)?"sub-hard":"sub";}
+function buildMonthlyRows(baseRows){let y=getDisplayYear();let har=DATA.harian||[];return baseRows.map(r=>{let o={...r};MONTHS.forEach((b,idx)=>{let mm=String(idx+1).padStart(2,'0');let prefix=y+"-"+mm;let s=0;har.forEach(h=>{if(h.modality===r.modality && h.region===r.region && String(h.tarikh).startsWith(prefix)) s+=Number(h.jumlah||0);});o[b]=s;});return o;});}
+function allDatesInMonthFromYM(y,m){let last=new Date(y,m+1,0).getDate();let out=[];for(let day=1;day<=last;day++){let dd=String(day).padStart(2,'0');let mm=String(m+1).padStart(2,'0');out.push(y+"-"+mm+"-"+dd);}return out;}
+function onYearMonthChange(){render();}
+function initSelectors(){const ts=document.getElementById('yearSel');if(!ts.innerHTML){let years=[];for(let y=2026;y<=2035;y++) years.push(y);ts.innerHTML=years.map(y=>`<option ${y===2026?'selected':''}>${y}</option>`).join('');}const bs=document.getElementById('monthSel');if(!bs.innerHTML){bs.innerHTML=MONTHS.map(b=>`<option ${b==='DEC'?'selected':''}>${b}</option>`).join('');}}
+async function loadData(force){
+  initSelectors();
+  if(!force){ let c=loadCache(); if(c){ DATA=c; onModChange(); } }
+  if(!navigator.onLine){ document.getElementById('saveStatus').innerText="Offline - Showing data saved on this device."; return; }
+  try{
+    const r=await fetch(SCRIPT_URL); let fresh=await r.json();
+    if(fresh && fresh.data && fresh.data.length){
+      if(!(fresh.harian.length===0 && (DATA&&DATA.harian&&DATA.harian.length>0))){
+        if(!DATA) DATA=fresh; else { DATA.data=fresh.data; if(fresh.harian.length>0) DATA.harian=fresh.harian; }
+        saveCache(); onModChange();
+      }
+    }
+  }catch(e){}
+}
+async function refreshThisMonth(){
+  let y=getDisplayYear(), m=getMonthIdx();
+  let ym=y+"-"+String(m+1).padStart(2,'0');
+  if(!navigator.onLine){ document.getElementById('saveStatus').innerText="Offline - Data kept on this device. Will sync when online. Press REFRESH again when online."; updateNet(); return; }
+  document.getElementById('saveStatus').innerText="Refreshing "+MONTH_NAMES[MONTHS[m]]+" "+y+" only...";
+  try{
+    const r=await fetch(SCRIPT_URL); let fresh=await r.json();
+    if(!fresh || !fresh.data) { document.getElementById('saveStatus').innerText="Refresh failed - data unchanged."; return; }
+    let kept=(DATA.harian||[]).filter(h=>String(h.tarikh).slice(0,7)!==ym);
+    let freshMonth=(fresh.harian||[]).filter(h=>String(h.tarikh).slice(0,7)===ym);
+    if(freshMonth.length===0 && (DATA.harian||[]).some(h=>String(h.tarikh).slice(0,7)===ym)){
+      if(!confirm("Sheet shows 0 for "+MONTH_NAMES[MONTHS[m]]+" "+y+", but this device has data for this month. Replace with Sheet (0)? Press Cancel to keep this device data.")){
+        document.getElementById('saveStatus').innerText="Refresh cancelled - "+MONTH_NAMES[MONTHS[m]]+" "+y+" kept.";
+        return;
+      }
+    }
+    DATA.data=fresh.data;
+    DATA.harian=[...kept, ...freshMonth];
+    saveCache(); render();
+    document.getElementById('saveStatus').innerText=MONTH_NAMES[MONTHS[m]]+" "+y+" refreshed. Other months unchanged.";
+  }catch(e){ document.getElementById('saveStatus').innerText="No internet - Data kept on this device. Will sync when online."; }
+}
+function onModChange(){const mod=document.getElementById('modSel').value;let regions=[];if(mod==="ALL"){regions=[...FIXED["GENERAL RADIOGRAPHY"],...FIXED["HARD COPY / SOFT COPY / DIGITIZATION"]];}else if(mod.indexOf("GENERAL")>-1){regions=FIXED["GENERAL RADIOGRAPHY"];}else if(mod.indexOf("HARD")>-1){regions=FIXED["HARD COPY / SOFT COPY / DIGITIZATION"];}regions=regions.filter(r=>r.toUpperCase()!=="SUBTOTAL");const rs=document.getElementById('regionSel');rs.innerHTML=`<option value="ALL">ALL SUB CATEGORIES (${regions.length})</option>`+regions.map(r=>`<option>${r}</option>`).join('');render();}
+function filt(){const mod=document.getElementById('modSel').value;const reg=document.getElementById('regionSel').value;let rows=cleanRows(DATA.data);if(mod!=="ALL") rows=rows.filter(x=>modMatch(x.modality,mod));if(reg!=="ALL" && reg.toUpperCase()!=="SUBTOTAL") rows=rows.filter(x=>x.region===reg);if(reg.toUpperCase()==="SUBTOTAL") rows=[];return rows;}
+function sortByFixed(rows){const order=[...FIXED["GENERAL RADIOGRAPHY"],...FIXED["HARD COPY / SOFT COPY / DIGITIZATION"]];let seen={};let uniq=(rows||[]).filter(r=>{let k=r.modality+"|"+r.region;if(seen[k]) return false;seen[k]=true;return true;});return uniq.sort((a,b)=>{let ma=isGeneral(a.modality)?0:1;let mb=isGeneral(b.modality)?0:1;if(ma!==mb) return ma-mb;let ia=order.indexOf(a.region);let ib=order.indexOf(b.region);if(ia===-1) ia=99;if(ib===-1) ib=99;return ia-ib;});}
+function dailyMap(){let m={};(DATA.harian||[]).forEach(h=>{let k=h.modality+"|"+h.region+"|"+h.tarikh; m[k]=(m[k]||0)+Number(h.jumlah||0);});return m;}
+function entryRowsFor(mod,reg){let entryRows=[];function build(mm,list,sec){list.forEach((region,idx)=>{let f=(DATA.data||[]).find(x=>x.region===region);entryRows.push({modality:mm,no:f?f.no:String(idx+1),region:region,section:sec});});}if(mod==="ALL"||mod.indexOf("GENERAL")>-1) build("GENERAL RADIOGRAPHY",["Abdomen & KUB","Chest","Extremities","Pelvis","Skeletal Survey","Spines","Skull & Facial Bones","Others","EXTERNAL CASES"],"CORE RADIOLOGY EXAMINATIONS");if(mod==="ALL"||mod.indexOf("HARD")>-1) build("HARD COPY / SOFT COPY / DIGITIZATION",["Digitization","Hard Copy","Soft Copy"],"ESSENTIAL RADIOLOGY SERVICES");if(reg!=="ALL") entryRows=entryRows.filter(x=>x.region===reg);return entryRows;}
+function recalcDaily(){
+  let groups={};
+  document.querySelectorAll('input.jumlah').forEach(inp=>{
+    let g=inp.dataset.group;
+    if(!groups[g]) groups[g]={};
+    if(!groups[g][inp.dataset.tarikh]) groups[g][inp.dataset.tarikh]=0;
+    groups[g][inp.dataset.tarikh]+=parseInt(inp.value||"0")||0;
+    if(!groups[g]['__TOTAL__']) groups[g]['__TOTAL__']=0;
+    groups[g]['__TOTAL__']+=parseInt(inp.value||"0")||0;
+  });
+  document.querySelectorAll('[data-subtotal]').forEach(cell=>{
+    let g=cell.dataset.subtotal, d=cell.dataset.tarikh;
+    let v = d==='TOTAL' ? (groups[g]?.['__TOTAL__']||0) : (groups[g]?.[d]||0);
+    cell.innerText=fmt(v);
+  });
+  document.querySelectorAll('tr[data-row]').forEach(tr=>{
+    let s=0; tr.querySelectorAll('input.jumlah').forEach(x=>{s+=parseInt(x.value||"0")||0;});
+    let td=tr.querySelector('[data-rowtotal]'); if(td) td.innerText=fmt(s);
+  });
+  let totalAll=0, totalG=0, totalH=0;
+  document.querySelectorAll('input.jumlah').forEach(inp=>{let v=parseInt(inp.value||"0")||0; totalAll+=v; if(isGeneral(inp.dataset.mod)) totalG+=v; if(isHard(inp.dataset.mod)) totalH+=v;});
+  let kpiEls=document.querySelectorAll('#kpi b');
+  if(kpiEls.length>=3){ kpiEls[0].innerText=fmt(totalAll); kpiEls[1].innerText=fmt(totalG); kpiEls[2].innerText=fmt(totalH); }
+}
+function onDailyInput(inp){
+  recalcDaily();
+  let v=parseInt(inp.value||"0")||0;
+  let found=(DATA.harian||[]).find(h=>h.modality===inp.dataset.mod && h.region===inp.dataset.region && h.tarikh===inp.dataset.tarikh);
+  if(found) found.jumlah=v; else DATA.harian.push({tarikh:inp.dataset.tarikh,modality:inp.dataset.mod,region:inp.dataset.region,jumlah:v});
+  DATA.harian=DATA.harian.filter(h=>Number(h.jumlah)!==0);
+  saveCache();
+  document.getElementById('saveStatus').innerText="Saving...";
+  clearTimeout(SAVE_TIMER);
+  SAVE_TIMER=setTimeout(()=>{ syncMonthToSheet(); },1000);
+}
+async function syncMonthToSheet(){
+  if(IS_SAVING) return;
+  IS_SAVING=true;
+  try{
+    let y=getDisplayYear(), m=getMonthIdx();
+    let ym=y+"-"+String(m+1).padStart(2,'0');
+    let dates=allDatesInMonthFromYM(y,m);
+    let allRegions=[...FIXED["GENERAL RADIOGRAPHY"],...FIXED["HARD COPY / SOFT COPY / DIGITIZATION"]];
+    let map=dailyMap();
+    let seen={};
+    let rows=[];
+    allRegions.forEach(r=>{
+      let mod = FIXED["GENERAL RADIOGRAPHY"].includes(r)?"GENERAL RADIOGRAPHY":"HARD COPY / SOFT COPY / DIGITIZATION";
+      let key=mod+"|"+r;
+      if(seen[key]) return; seen[key]=true;
+      rows.push({modality:mod, region:r, values:dates.map(d=>map[mod+"|"+r+"|"+d]||0)});
+    });
+    if(!navigator.onLine){ document.getElementById('saveStatus').innerText="Offline - Saved on this device. Will sync when online."; return; }
+    try{ await fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify({action:"save_month",ym:ym,rows:rows})}); document.getElementById('saveStatus').innerText="Saved - Daily to Yearly tallied"; }catch(e){ document.getElementById('saveStatus').innerText="Saved on this device - Will sync when online"; }
+  } finally { IS_SAVING=false; }
+}
+function render(){if(!DATA)return;const rowsBase=sortByFixed(filt());const rows=buildMonthlyRows(rowsBase);const bulan=document.getElementById('monthSel').value;let html="",kpi="";
+function sectionRow(sec,colspan){return `<tr><td colspan="${colspan}" class="section">${sec}</td></tr>`;}
+function tableHead(cols){return `<thead><tr><th>MODALITIES</th><th>REGIONS</th>${cols.map(c=>`<th>${c}</th>`).join('')}<th>TOTAL</th></tr></thead>`;}
+function subRowFromValues(vals, cls, groupKey, dates){let cells=vals.map((s,i)=>{let d=i===vals.length-1?'TOTAL':dates[i];return `<td class="${cls} num" data-subtotal="${groupKey}" data-tarikh="${d}">${fmt(s)}</td>`;}).join('');return `<tr><td class="${cls}"></td><td class="${cls}">Subtotal</td>${cells}</tr>`;}
+if(TAB==="daily"){
+  let y=getDisplayYear(),m=getMonthIdx();let dates=allDatesInMonthFromYM(y,m);let map=dailyMap();const mod=document.getElementById('modSel').value;const reg=document.getElementById('regionSel').value;let entryRows=entryRowsFor(mod,reg);
+  let totalMonth=0;dates.forEach(d=>{entryRows.forEach(r=>{totalMonth+=map[r.modality+"|"+r.region+"|"+d]||0;});});
+  let totalGeneral=0,totalHard=0;dates.forEach(d=>{entryRows.forEach(r=>{let v=map[r.modality+"|"+r.region+"|"+d]||0;if(isGeneral(r.modality)) totalGeneral+=v;if(isHard(r.modality)) totalHard+=v;});});
+  kpi=`<div><b>${fmt(totalMonth)}</b><span>DAILY TOTAL<br>${MONTH_NAMES[MONTHS[m]]} ${y}</span></div><div><b>${fmt(totalGeneral)}</b><span>GENERAL<br>THIS MONTH</span></div><div><b>${fmt(totalHard)}</b><span>HARD / SOFT COPY<br>THIS MONTH</span></div><div><b>${dates.length}</b><span>DAYS IN MONTH</span></div>`;
+  let badge = IS_EDITING ? `<span class="editable-badge">✏️ EDIT MODE ON</span>` : `<span class="locked-badge">🔒 LOCKED</span>`;
+  let editBtn = IS_EDITING ? `<button class="btn-green" onclick="toggleEdit()" style="background:#15803d;color:#fff;padding:10px 20px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px">🔒 DONE / LOCK</button> <button onclick="syncMonthToSheet()" style="background:#15803d;color:#fff;padding:10px 20px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px">SAVE MONTH - ${MONTH_NAMES[MONTHS[m]]} ${y}</button>` : `<button class="btn-edit" onclick="toggleEdit()" style="padding:10px 20px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px">✏️ EDIT</button>`;
+  html+=`<div class='card'><h3>DAILY - DATA ENTRY - ${MONTH_NAMES[MONTHS[m]]} ${y} ${badge}</h3><p class="no-print" style="text-align:center">${editBtn}</p><table>${tableHead(dates.map(d=>String(parseInt(d.slice(8,10)))))}<tbody>`;
+  let mods=[...new Set(entryRows.map(r=>r.modality))];
+  mods.forEach(modality=>{
+    let gRows=entryRows.filter(r=>r.modality===modality);
+    if(!gRows.length) return;
+    let gKey=isGeneral(modality)?"GENERAL":"HARD";
+    html+=sectionRow(gRows[0].section,2+dates.length+1);
+    gRows.forEach((r)=>{
+      let globalIdx=entryRows.indexOf(r);
+      let rowTotal=0;let cells=dates.map((d)=>{let v=map[r.modality+"|"+r.region+"|"+d]||0;rowTotal+=v;if(IS_EDITING){return `<td class="num"><input class="jumlah" type="number" min="0" value="${v}" data-group="${gKey}" data-mod="${r.modality}" data-region="${r.region}" data-tarikh="${d}" oninput="onDailyInput(this)"></td>`;}else{return `<td class="num">${fmt(v)}</td>`;}}).join('');
+      html+=`<tr data-row="1">${modCell(entryRows,globalIdx)}<td class="region">${regionLabel(r.no,r.region)}</td>${cells}<td class="num total" data-rowtotal="${r.region}">${fmt(rowTotal)}</td></tr>`;
+    });
+    let colVals=dates.map(d=>gRows.reduce((s,r)=>s+(map[r.modality+"|"+r.region+"|"+d]||0),0));
+    let gt=colVals.reduce((a,b)=>a+b,0);
+    html+=subRowFromValues([...colVals,gt], subClass(modality), gKey, dates);
+  });
+  html+=`</tbody></table></div>`;
+}
+if(TAB==="monthly"){let colspan=2+12+1;html+=`<div class='card'><h3>MONTHLY - ${getDisplayYear()} <span class="locked-badge">🔒 LOCKED - READ ONLY</span></h3><table class="locked-table">${tableHead(MONTHS)}<tbody>`;let mods=[...new Set(rows.map(r=>r.modality))];mods.forEach(modality=>{let gRows=rows.filter(r=>r.modality===modality);if(!gRows.length) return;html+=sectionRow(gRows[0].section||"",colspan);gRows.forEach((r)=>{let gi=rows.indexOf(r);html+=`<tr>${modCell(rows,gi)}<td class="region">${regionLabel(r.no,r.region)}</td>${MONTHS.map(b=>`<td class="num">${fmt(r[b])}</td>`).join('')}<td class="num total">${fmt(MONTHS.reduce((a,b)=>a+(r[b]||0),0))}</td></tr>`;});let colVals=MONTHS.map(b=>gRows.reduce((s,r)=>s+(r[b]||0),0));let gt=colVals.reduce((a,b)=>a+b,0);html+=subRowFromValues([...colVals,gt], subClass(modality), "", MONTHS);});html+=`</tbody></table></div>`;kpi=`<div><b>${fmt(rows.filter(x=>isGeneral(x.modality)).reduce((a,x)=>a+(x[bulan]||0),0))}</b><span>SUBTOTAL GENERAL<br>${MONTH_NAMES[bulan]} (No.1-No.9)</span></div><div><b>${fmt(rows.filter(x=>isHard(x.modality)).reduce((a,x)=>a+(x[bulan]||0),0))}</b><span>SUBTOTAL HARD / SOFT<br>${MONTH_NAMES[bulan]} (No.1-No.3)</span></div>`;}
+if(TAB==="quarterly"){const Q=[["Q1 (JAN-MAR)",["JAN","FEB","MAR"]],["Q2 (APR-JUN)",["APR","MAY","JUN"]],["Q3 (JUL-SEP)",["JUL","AUG","SEP"]],["Q4 (OCT-DEC)",["OCT","NOV","DEC"]]];let colspan=2+4+1;html+=`<div class='card'><h3>QUARTERLY - ${getDisplayYear()} <span class="locked-badge">🔒 LOCKED - READ ONLY</span></h3><table class="locked-table">${tableHead(Q.map(q=>q[0]))}<tbody>`;let mods=[...new Set(rows.map(r=>r.modality))];mods.forEach(modality=>{let gRows=rows.filter(r=>r.modality===modality);if(!gRows.length) return;html+=sectionRow(gRows[0].section||"",colspan);gRows.forEach((r)=>{let gi=rows.indexOf(r);html+=`<tr>${modCell(rows,gi)}<td class="region">${regionLabel(r.no,r.region)}</td>${Q.map(q=>`<td class="num">${fmt(q[1].reduce((a,b)=>a+(r[b]||0),0))}</td>`).join('')}<td class="num total">${fmt(MONTHS.reduce((a,b)=>a+(r[b]||0),0))}</td></tr>`;});let colVals=Q.map(q=>gRows.reduce((s,r)=>s+q[1].reduce((a,b)=>a+(r[b]||0),0),0));let gt=colVals.reduce((a,b)=>a+b,0);html+=subRowFromValues([...colVals,gt], subClass(modality), "", Q.map(q=>q[0]));});html+=`</tbody></table></div>`;}
+if(TAB==="6months"){const H=[["JAN-JUN",["JAN","FEB","MAR","APR","MAY","JUN"]],["JUL-DEC",["JUL","AUG","SEP","OCT","NOV","DEC"]]];let colspan=2+2+1;html+=`<div class='card'><h3>6 MONTHS - ${getDisplayYear()} <span class="locked-badge">🔒 LOCKED - READ ONLY</span></h3><table class="locked-table">${tableHead(H.map(h=>h[0]))}<tbody>`;let mods=[...new Set(rows.map(r=>r.modality))];mods.forEach(modality=>{let gRows=rows.filter(r=>r.modality===modality);if(!gRows.length) return;html+=sectionRow(gRows[0].section||"",colspan);gRows.forEach((r)=>{let gi=rows.indexOf(r);html+=`<tr>${modCell(rows,gi)}<td class="region">${regionLabel(r.no,r.region)}</td><td class="num">${fmt(H[0][1].reduce((a,b)=>a+(r[b]||0),0))}</td><td class="num">${fmt(H[1][1].reduce((a,b)=>a+(r[b]||0),0))}</td><td class="num total">${fmt(MONTHS.reduce((a,b)=>a+(r[b]||0),0))}</td></tr>`;});let colVals=H.map(h=>gRows.reduce((s,r)=>s+h[1].reduce((a,b)=>a+(r[b]||0),0),0));let gt=colVals.reduce((a,b)=>a+b,0);html+=subRowFromValues([...colVals,gt], subClass(modality), "", H.map(h=>h[0]));});html+=`</tbody></table></div>`;}
+if(TAB==="yearly"){let colspan=2+1+1;html+=`<div class='card'><h3>YEARLY - ${getDisplayYear()} <span class="locked-badge">🔒 LOCKED - READ ONLY</span></h3><table class="locked-table">${tableHead([String(getDisplayYear())])}<tbody>`;let mods=[...new Set(rows.map(r=>r.modality))];mods.forEach(modality=>{let gRows=rows.filter(r=>r.modality===modality);if(!gRows.length) return;html+=sectionRow(gRows[0].section||"",colspan);gRows.forEach((r)=>{let gi=rows.indexOf(r);let t=MONTHS.reduce((a,b)=>a+(r[b]||0),0);html+=`<tr>${modCell(rows,gi)}<td class="region">${regionLabel(r.no,r.region)}</td><td class="num">${fmt(t)}</td><td class="num total">${fmt(t)}</td></tr>`;});let gt=gRows.reduce((s,r)=>s+MONTHS.reduce((a,b)=>a+(r[b]||0),0),0);html+=subRowFromValues([gt,gt], subClass(modality), "", [String(getDisplayYear())]);});html+=`</tbody></table></div>`;}
+document.getElementById('kpi').innerHTML=kpi;document.getElementById('content').innerHTML=html;}
+function exportCSV(){if(!DATA) return;let csv="MODALITIES,REGIONS,"+MONTHS.join(",")+",TOTAL\n";buildMonthlyRows(sortByFixed(filt())).forEach(r=>{let t=MONTHS.reduce((a,b)=>a+(r[b]||0),0);csv+=`"${r.modality}","${regionLabel(r.no,r.region)}",${MONTHS.map(b=>r[b]||0).join(",")},${t}\n`;});let blob=new Blob(["\uFEFF"+csv],{type:"text/csv"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="XRAY-KK-Pakan.csv";a.click();}
+const STAFF_PASSWORD="Pakan2026";
+function doLogin(){
+  let p=document.getElementById('passInput').value;
+  if(p===STAFF_PASSWORD){
+    sessionStorage.setItem('xray_login','ok');
+    document.getElementById('loginBox').style.display='none';
+    loadData(false);
+  } else {
+    document.getElementById('loginMsg').innerText="Password salah. Cuba lagi.";
+  }
+}
+if(sessionStorage.getItem('xray_login')==='ok'){
+  document.getElementById('loginBox').style.display='none';
+  loadData(false);
+}
+document.getElementById('passInput').addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
+setInterval(async () => {
+  if (!navigator.onLine) return;
+  if (IS_EDITING) return;
+  if (IS_SAVING) return;
+  if (sessionStorage.getItem('xray_login')!=='ok') return;
+  try {
+    const r = await fetch(SCRIPT_URL);
+    let fresh = await r.json();
+    if (fresh && fresh.harian) {
+      let oldStr = JSON.stringify(DATA ? DATA.harian || [] : []);
+      let newStr = JSON.stringify(fresh.harian || []);
+      if (oldStr !== newStr) {
+        if (!DATA) DATA = fresh;
+        else { DATA.harian = fresh.harian; DATA.data = fresh.data; }
+        saveCache();
+        render();
+        document.getElementById('saveStatus').innerText = "Auto-synced - " + new Date().toLocaleTimeString();
+      }
+    }
+  } catch(e) {}
+}, 2000);
+</script></body></html>
